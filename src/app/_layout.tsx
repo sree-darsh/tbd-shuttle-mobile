@@ -18,6 +18,11 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: 'Pilgrim Shuttle' }} />
+        <Stack.Screen
+          name="bookings"
+          // Switches in place like a tab, because the menu is on both screens.
+          options={{ title: 'Pilgrim Shuttle', animation: 'none', headerBackVisible: false }}
+        />
         <Stack.Screen name="book" options={{ title: 'Book seats' }} />
       </Stack>
       <SplashOverlay />
