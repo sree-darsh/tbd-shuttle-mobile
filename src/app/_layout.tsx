@@ -31,7 +31,12 @@ export default function RootLayout() {
           // Switches in place like a tab, because the menu is on both screens.
           options={{ title: 'Pilgrim Shuttle', animation: 'none', headerBackVisible: false }}
         />
-        <Stack.Screen name="book" options={{ title: 'Book seats' }} />
+        <Stack.Screen
+          name="book"
+          // Tapping a trip twice must not open two booking forms.
+          dangerouslySingular={(_, { tripId }) => `book/${tripId}`}
+          options={{ title: 'Book seats' }}
+        />
       </Stack>
       <SplashOverlay />
       <StatusBar style="light" />
