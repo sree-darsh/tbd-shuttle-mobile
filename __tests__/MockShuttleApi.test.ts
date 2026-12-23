@@ -6,7 +6,7 @@ const HOUR_MS = 60 * 60 * 1000;
 function makeTrip(overrides: Partial<Trip> = {}): Trip {
   return {
     id: 'trip',
-    routeId: 'nilakkal-pamba',
+    routeId: 'LK-PMB',
     departureTime: new Date(Date.now() + HOUR_MS).toISOString(),
     seatCapacity: 40,
     remainingSeats: 10,

@@ -5,9 +5,9 @@ import type { Route, Trip } from './types';
 export const SEEDED_DAYS = 7;
 
 export const seedRoutes: Route[] = [
-  { id: 'nilakkal-pamba', origin: 'Nilakkal', destination: 'Pamba' },
-  { id: 'pamba-nilakkal', origin: 'Pamba', destination: 'Nilakkal' },
-  { id: 'erumeli-pamba', origin: 'Erumeli', destination: 'Pamba' },
+  { id: 'LK-PMB', origin: 'Nilakkal', destination: 'Pamba' },
+  { id: 'PMB-LK', origin: 'Pamba', destination: 'Nilakkal' },
+  { id: 'ERU-PMB', origin: 'Erumeli', destination: 'Pamba' },
 ];
 
 // The midnight trip means today always has a trip that has already departed.
