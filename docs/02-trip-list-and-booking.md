@@ -23,7 +23,7 @@ Navigation uses Expo Router, which replaces `App.tsx` and `index.ts` from step 1
 
 - Every call takes a random 200 to 1500 ms.
 - 20% of calls fail with a `NetworkError`. Pass `failureRate` (0 to 1) to the constructor to change this. The app's instance is created in `src/lib/api/ApiContext.ts`.
-- A failed call never changes any data, so it is always safe to retry.
+- A failed booking may still have been saved. [Step 6](06-safe-submit.md) explains how a retry avoids booking twice.
 - A booking the server refuses, for example on a full trip, throws a `BookingRejectedError`.
 - There are 3 routes, each with 8 trips a day for 7 days starting today. Two of the 8 are full. The midnight trip means today always has a departed trip.
 
