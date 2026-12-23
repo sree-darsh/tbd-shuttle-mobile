@@ -1,30 +1,32 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useLanguage } from '@/lib/LanguageProvider';
 import { returnToTrips } from '@/lib/selection';
 import { colors, radii, spacing, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
+import { LanguageSwitch } from './LanguageSwitch';
 
 type Props = {
   current: 'trips' | 'bookings';
 };
 
-/** Switches between the app's main screens. Goes at the top of the blue hero. */
+/** Switches between the app's main screens, and between languages. Goes at the top of the blue hero. */
 export function Menu({ current }: Props) {
+  const { t } = useLanguage();
   return (
-    <View accessibilityRole="tablist" style={styles.menu}>
-      <MenuItem
-        label="Book a trip"
-        selected={current === 'trips'}
-        onPress={returnToTrips}
-      />
-      <MenuItem
-        label="My bookings"
-        selected={current === 'bookings'}
-        onPress={() => router.push('/bookings')}
-      />
-    </View>
+    <>
+      <LanguageSwitch />
+      <View accessibilityRole="tablist" style={styles.menu}>
+        <MenuItem label={t.bookATrip} selected={current === 'trips'} onPress={returnToTrips} />
+        <MenuItem
+          label={t.myBookings}
+          selected={current === 'bookings'}
+          onPress={() => router.push('/bookings')}
+        />
+      </View>
+    </>
   );
 }
 
