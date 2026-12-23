@@ -112,3 +112,21 @@ describe('createBooking', () => {
     await expect(makeApi(trip).createBooking({ ...request, seats })).rejects.toThrow(message);
   });
 });
+
+it('getBooking returns only the bookings for that phone, earliest departure first', async () => {
+  const later = makeTrip({ id: 'later', departureTime: new Date(Date.now() + 2 * HOUR_MS).toISOString() });
+  const sooner = makeTrip({ id: 'sooner' });
+  const api = new MockShuttleApi({
+    failureRate: 0,
+    minDelayMs: 0,
+    maxDelayMs: 0,
+    trips: [later, sooner],
+  });
+  await api.createBooking({ ...request, tripId: 'later' });
+  await api.createBooking({ ...request, tripId: 'sooner' });
+  await api.createBooking({ ...request, tripId: 'sooner', phone: '9000000000' });
+
+  const bookings = await api.getBooking(request.phone);
+  expect(bookings.map(({ trip }) => trip.id)).toEqual(['sooner', 'later']);
+  expect(bookings[0].route.origin).toBe('Nilakkal');
+});

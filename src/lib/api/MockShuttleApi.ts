@@ -3,7 +3,7 @@ import { formatSeats } from '@/lib/seats';
 
 import { BookingRejectedError, NetworkError } from './errors';
 import { createSeedTrips, seedRoutes } from './seed';
-import type { Booking, BookingRequest, Route, ShuttleApi, Trip } from './types';
+import type { Booking, BookingDetails, BookingRequest, Route, ShuttleApi, Trip } from './types';
 
 export type MockShuttleApiOptions = {
   /** Probability from 0 to 1 that a call fails. */
@@ -77,6 +77,18 @@ export class MockShuttleApi implements ShuttleApi {
     trip.remainingSeats -= request.seats;
     this.bookings.push(booking);
     return { ...booking };
+  }
+
+  async getBooking(phone: string): Promise<BookingDetails[]> {
+    await this.simulateNetwork();
+    return this.bookings
+      .filter((booking) => booking.phone === phone)
+      .flatMap((booking) => {
+        const trip = this.trips.find(({ id }) => id === booking.tripId);
+        const route = this.routes.find(({ id }) => id === trip?.routeId);
+        return trip && route ? [{ ...booking, trip: { ...trip }, route: { ...route } }] : [];
+      })
+      .sort((a, b) => Date.parse(a.trip.departureTime) - Date.parse(b.trip.departureTime));
   }
 
   /** Failures happen before any data changes, so a failed call has no effect. */

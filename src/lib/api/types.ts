@@ -24,9 +24,16 @@ export type Booking = BookingRequest & {
   id: string;
 };
 
+export type BookingDetails = Booking & {
+  trip: Trip;
+  route: Route;
+};
+
 export interface ShuttleApi {
   getRoutes(): Promise<Route[]>;
   /** `date` is a local calendar day as YYYY-MM-DD. */
   getTrips(routeId: string, date: string): Promise<Trip[]>;
   createBooking(request: BookingRequest): Promise<Booking>;
+  /** Every booking made with this phone number, earliest departure first. */
+  getBooking(phone: string): Promise<BookingDetails[]>;
 }
