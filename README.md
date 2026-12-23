@@ -1,7 +1,7 @@
 # tbd-shuttle-mobile
 A React Native mobile application for pilgrim shuttle bus booking, trip discovery, seat selection, and booking management.
 
-There is no real backend.
+There is no real backend. An in-memory mock API stands in for one, with random delays and failures. Bookings are lost when the app restarts.
 
 ## Getting started
 
@@ -24,7 +24,9 @@ Then scan the QR code with your phone, or press `w` to open the app in a browser
 | `npm run web` | Starts the server and opens the app in a browser |
 | `npm run typecheck` | Checks TypeScript types |
 | `npm run lint` | Runs ESLint |
+| `npm test` | Runs the unit and widget tests |
 
 ## Documentation
 
 1. [Initial setup](docs/01-initial-setup.md)
+2. [Trip list and booking form](docs/02-trip-list-and-booking.md)
