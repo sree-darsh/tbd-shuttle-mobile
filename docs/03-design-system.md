@@ -43,7 +43,8 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 | `Button` | Main action, with disabled and busy states, and a `danger` variant for cancelling |
 | `Dialog` | Panel over a dimmed page |
 | `TabBar` | Switches between the main screens, at the bottom, with icons from `expo-symbols` |
-| `LanguageSwitch` | English or Malayalam, at the top of the hero |
+| `LanguageSwitch` | Toggle between English and Malayalam, beside the welcome text on the trips screen |
+| `Icon` | A symbol from `expo-symbols` in a theme colour |
 | `BookingCard` | One booking with its route, departure, seats and status, and a way to cancel it |
 | `DateField` | The chosen day, with a calendar to change it |
 | `Calendar` | Month grid where only the available days can be picked |

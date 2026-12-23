@@ -4,7 +4,6 @@ import { Keyboard, StyleSheet, View } from 'react-native';
 import { BookingCard } from '@/components/BookingCard';
 import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
-import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Screen } from '@/components/Screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
 import { TabBar } from '@/components/TabBar';
@@ -32,7 +31,7 @@ export function BookingsScreen() {
   }
 
   return (
-    <Screen hero={<LanguageSwitch />} footer={<TabBar current="bookings" />}>
+    <Screen footer={<TabBar current="bookings" />}>
       <View style={styles.content}>
         <FormField
           label={t.phoneUsedToBook}

@@ -6,7 +6,7 @@ The brief asks for Flutter localisation. This is an Expo app, so it uses `expo-l
 
 ## Languages
 
-- The switch is at the top of both main screens. Each language is written in its own script.
+- The toggle is beside the welcome text on the trips screen, and changes the whole app. Each language is written in its own script, and screen readers hear which language a tap changes to.
 - The app starts in the phone's language if that is Malayalam, and otherwise in English. Once a pilgrim chooses, the choice is saved on the phone and used from then on.
 - Labels, buttons, errors, dates and times all change at once, without losing what is on screen.
 - Place names come from the server in English. `messages.ts` has the Malayalam names of the current stops. A new stop shows in English until its name is added there.

@@ -43,7 +43,9 @@ async function openApp() {
   return { api, app };
 }
 
-const option = (name: string) => screen.getByRole('radio', { name });
+// Each names the language it changes to.
+const toMalayalam = () => screen.getByRole('button', { name: /മലയാളം$/ });
+const toEnglish = () => screen.getByRole('button', { name: /English/ });
 
 beforeEach(async () => {
   jest.useFakeTimers({ now: istDate(2026, 0, 15, 12) });
@@ -57,18 +59,17 @@ afterEach(() => {
 
 it('switches labels, buttons, dates and times to Malayalam and back', async () => {
   await openApp();
-  expect(option('English')).toBeChecked();
   expect(screen.getByRole('button', { name: 'Date, Thu, 15 Jan' })).toBeOnTheScreen();
 
-  await fireEvent.press(option('മലയാളം'));
-  expect(option('മലയാളം')).toBeChecked();
+  await fireEvent.press(toMalayalam());
+  expect(toEnglish()).toBeOnTheScreen();
   expect(screen.getByRole('tab', { name: 'എന്റെ ബുക്കിംഗ്' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'നിലയ്ക്കൽ മുതൽ പമ്പ വരെ' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'തീയതി, ജനു 15, വ്യാഴം' })).toBeOnTheScreen();
   expect(screen.getByText('3:00 PM')).toBeOnTheScreen();
   expect(screen.queryByText(/seats left/)).not.toBeOnTheScreen();
 
-  await fireEvent.press(option('English'));
+  await fireEvent.press(toEnglish());
   expect(screen.getByText('3:00 pm')).toBeOnTheScreen();
 });
 
@@ -77,7 +78,7 @@ it('explains a refused booking in Malayalam', async () => {
   jest
     .spyOn(api, 'createBooking')
     .mockRejectedValueOnce(new BookingRejectedError('notEnoughSeats', 2));
-  await fireEvent.press(option('മലയാളം'));
+  await fireEvent.press(toMalayalam());
   await fireEvent.press(screen.getByRole('button', { name: /ബുക്ക് ചെയ്യുക$/ }));
   await fireEvent.changeText(await screen.findByLabelText('പേര്'), 'Anand');
   await fireEvent.changeText(screen.getByLabelText('ഫോൺ നമ്പർ'), '9876543210');
@@ -89,15 +90,15 @@ it('explains a refused booking in Malayalam', async () => {
 
 it('remembers the choice after the app is closed', async () => {
   const { app } = await openApp();
-  await fireEvent.press(option('മലയാളം'));
+  await fireEvent.press(toMalayalam());
   await app.unmount();
 
   await openApp();
-  expect(option('മലയാളം')).toBeChecked();
+  expect(toEnglish()).toBeOnTheScreen();
 });
 
 it('follows the phone until a language is chosen', async () => {
   jest.mocked(getLocales).mockReturnValueOnce([{ languageCode: 'ml' }] as never);
   await openApp();
-  expect(option('മലയാളം')).toBeChecked();
+  expect(toEnglish()).toBeOnTheScreen();
 });

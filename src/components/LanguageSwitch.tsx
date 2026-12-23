@@ -5,57 +5,71 @@ import type { Language } from '@/lib/messages';
 import { colors, spacing, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
+import { Icon } from './Icon';
 
-// Each in its own language, so people can find theirs whatever the app is showing.
+// Each in its own script, so people can find theirs whatever the app is showing.
 const languages: { code: Language; name: string }[] = [
-  { code: 'en', name: 'English' },
-  { code: 'ml', name: 'മലയാളം' },
+  { code: 'en', name: 'EN' },
+  { code: 'ml', name: 'മ' },
 ];
 
-/** Changes the language of the whole app. Made for the blue hero. */
+/** Switches the whole app between its two languages. Made for the blue hero. */
 export function LanguageSwitch() {
   const { language, setLanguage, t } = useLanguage();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={t.language} style={styles.row}>
-      {languages.map(({ code, name }) => (
-        <Pressable
-          key={code}
-          accessibilityRole="radio"
-          accessibilityLabel={name}
-          accessibilityState={{ checked: code === language }}
-          onPress={() => setLanguage(code)}
-          style={styles.option}
-        >
-          <View style={[styles.name, code === language && styles.selected]}>
-            <AppText variant="label" color="onPrimary">
-              {name}
-            </AppText>
-          </View>
-        </Pressable>
-      ))}
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t.changeLanguage}
+      onPress={() => setLanguage(language === 'en' ? 'ml' : 'en')}
+      style={styles.target}
+    >
+      {({ pressed }) => (
+        <View style={[styles.pill, pressed && styles.pressed]}>
+          <Icon
+            name={{ ios: 'globe', android: 'translate', web: 'translate' }}
+            color="primary"
+            size={18}
+          />
+          {languages.map(({ code, name }) => (
+            <View key={code} style={[styles.option, code === language && styles.selected]}>
+              <AppText variant="label" color={code === language ? 'onPrimary' : 'primary'}>
+                {name}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      )}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    paddingHorizontal: spacing.sm,
-  },
-  option: {
+  target: {
     minWidth: touchTarget,
     minHeight: touchTarget,
     justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
   },
-  name: {
-    paddingVertical: spacing.xs,
-    borderBottomWidth: 2,
-    borderColor: 'transparent',
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 3,
+    paddingLeft: spacing.sm,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
+  },
+  pressed: {
+    backgroundColor: colors.tint,
+  },
+  option: {
+    minWidth: 32,
+    minHeight: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 2,
+    paddingHorizontal: 6,
+    borderRadius: 14,
   },
   selected: {
-    borderColor: colors.onPrimary,
+    backgroundColor: colors.primary,
   },
 });

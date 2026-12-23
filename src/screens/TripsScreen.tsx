@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AlertText } from '@/components/AlertText';
 import { AppText } from '@/components/AppText';
@@ -130,18 +130,27 @@ function Notice({ children }: { children: string }) {
   );
 }
 
+const WELCOME_WIDTH = 200;
+
 function Welcome() {
   const { t } = useLanguage();
+  const { fontScale } = useWindowDimensions();
   return (
-    <>
-      <LanguageSwitch />
-      <View style={styles.welcome}>
-        <AppText accessibilityRole="header" variant="display" color="onPrimary">
+    <View style={styles.welcome}>
+      <View style={styles.welcomeRow}>
+        <AppText
+          accessibilityRole="header"
+          variant="display"
+          color="onPrimary"
+          // Room for the longest word. With large text the language switch goes below instead.
+          style={[styles.welcomeTitle, { flexBasis: WELCOME_WIDTH * fontScale }]}
+        >
           {t.welcome}
         </AppText>
-        <AppText color="onPrimary">{t.welcomeHint}</AppText>
+        <LanguageSwitch />
       </View>
-    </>
+      <AppText color="onPrimary">{t.welcomeHint}</AppText>
+    </View>
   );
 }
 
@@ -150,6 +159,17 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
+  },
+  welcomeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.md,
+  },
+  welcomeTitle: {
+    maxWidth: '100%',
+    flexGrow: 1,
+    flexShrink: 1,
   },
   notice: {
     margin: spacing.lg,

@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLanguage } from '@/lib/LanguageProvider';
@@ -8,13 +7,12 @@ import { returnToTrips } from '@/lib/selection';
 import { colors, spacing, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
-
-const ICON_SIZE = 24;
+import { Icon, type IconName } from './Icon';
 
 const icons = {
   trips: { ios: 'bus.fill', android: 'directions_bus', web: 'directions_bus' },
   bookings: { ios: 'ticket.fill', android: 'confirmation_number', web: 'confirmation_number' },
-} as const satisfies Record<string, SymbolViewProps['name']>;
+} as const satisfies Record<string, IconName>;
 
 type Props = {
   current: keyof typeof icons;
@@ -43,16 +41,13 @@ export function TabBar({ current }: Props) {
 }
 
 type TabProps = {
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   label: string;
   selected: boolean;
   onPress: () => void;
 };
 
 function Tab({ icon, label, selected, onPress }: TabProps) {
-  const { fontScale } = useWindowDimensions();
-  // On Android the icon is text, which grows with the phone's text size but its box does not.
-  const iconSize = Platform.OS === 'android' ? ICON_SIZE / fontScale : ICON_SIZE;
   return (
     <Pressable
       accessibilityRole="tab"
@@ -65,12 +60,7 @@ function Tab({ icon, label, selected, onPress }: TabProps) {
       {({ pressed }) => (
         <>
           <View style={[styles.icon, (selected || pressed) && styles.iconActive]}>
-            <SymbolView
-              name={icon}
-              size={iconSize}
-              style={styles.symbol}
-              tintColor={selected ? colors.primary : colors.textMuted}
-            />
+            <Icon name={icon} color={selected ? 'primary' : 'textMuted'} />
           </View>
           <AppText
             variant="label"
@@ -106,10 +96,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.lg,
     borderRadius: 16,
-  },
-  symbol: {
-    width: ICON_SIZE,
-    height: ICON_SIZE,
   },
   iconActive: {
     backgroundColor: colors.tint,

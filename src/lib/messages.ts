@@ -19,7 +19,8 @@ export const en = {
   tryAgain: 'Try again',
   close: 'Close',
 
-  language: 'Language',
+  /** Names the other language in its own script, for people who cannot read this one. */
+  changeLanguage: 'Change language to മലയാളം',
   bookATrip: 'Book a trip',
   myBookings: 'My bookings',
 
@@ -112,11 +113,11 @@ const ml: Messages = {
   tryAgain: 'വീണ്ടും ശ്രമിക്കുക',
   close: 'അടയ്ക്കുക',
 
-  language: 'ഭാഷ',
+  changeLanguage: 'ഭാഷ English ആക്കുക',
   bookATrip: 'ബുക്ക് ചെയ്യുക',
   myBookings: 'എന്റെ ബുക്കിംഗ്',
 
-  welcome: 'തീർത്ഥാടകർക്ക് സ്വാഗതം',
+  welcome: 'സ്വാഗതം, തീർത്ഥാടകരേ',
   welcomeHint: 'ഷട്ടിൽ സീറ്റ് ബുക്ക് ചെയ്യാൻ റൂട്ടും ദിവസവും തിരഞ്ഞെടുക്കുക.',
   place: (name) => mlPlaces[name] ?? name,
   routeName: (origin, destination) => `${origin} മുതൽ ${destination} വരെ`,
