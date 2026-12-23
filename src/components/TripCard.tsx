@@ -8,6 +8,7 @@ import { colors, radii, spacing } from '@/theme';
 import { AppText } from './AppText';
 
 const statusLabels = { available: 'Book', full: 'Full', departed: 'Departed' } as const;
+const statusColors = { available: 'onPrimary', full: 'full', departed: 'departed' } as const;
 
 type Props = {
   trip: Trip;
@@ -29,7 +30,8 @@ export function TripCard({ trip, onPress }: Props) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        !isAvailable && styles.cardUnavailable,
+        status === 'full' && styles.cardFull,
+        status === 'departed' && styles.cardDeparted,
         pressed && styles.cardPressed,
       ]}
     >
@@ -42,7 +44,7 @@ export function TripCard({ trip, onPress }: Props) {
         </AppText>
       </View>
       <View style={[styles.status, isAvailable && styles.statusAvailable]}>
-        <AppText variant="label" color={isAvailable ? 'onPrimary' : 'textMuted'}>
+        <AppText variant="label" color={statusColors[status]}>
           {statusLabels[status]}
         </AppText>
       </View>
@@ -60,9 +62,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     backgroundColor: colors.surface,
   },
-  cardUnavailable: {
-    borderColor: colors.surfaceMuted,
-    backgroundColor: colors.surfaceMuted,
+  cardFull: {
+    borderColor: colors.full,
+    backgroundColor: colors.fullSoft,
+  },
+  cardDeparted: {
+    borderColor: colors.departed,
+    backgroundColor: colors.departedSoft,
   },
   cardPressed: {
     borderColor: colors.action,

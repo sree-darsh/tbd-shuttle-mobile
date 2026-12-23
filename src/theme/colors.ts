@@ -8,10 +8,14 @@ export const colors = {
   /** Light blue panels on a white surface. */
   tint: '#D7EAFF',
   surface: '#FFFFFF',
-  surfaceMuted: '#F3F6FA',
   border: '#CDD5DF',
   text: '#0B1220',
   textMuted: '#4B5563',
   destination: '#2EB843',
   error: '#B91C1C',
+  /** Trip statuses: the strong shade for text and outlines, the soft one behind it. */
+  full: '#B91C1C',
+  fullSoft: '#FEE2E2',
+  departed: '#92400E',
+  departedSoft: '#FEF3C7',
 } as const;
