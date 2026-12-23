@@ -11,7 +11,7 @@ import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
 import { useLoad } from '@/hooks/useLoad';
 import { useApi, type Booking, type BookingRequest, type Trip } from '@/lib/api';
 import { formatDay, formatTime } from '@/lib/dates';
-import { formatSeats } from '@/lib/seats';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { returnToTrips } from '@/lib/selection';
 import { getTripStatus } from '@/lib/tripStatus';
 import { colors, radii, spacing } from '@/theme';
@@ -27,6 +27,7 @@ type Params = {
 export function BookingScreen() {
   const { tripId, routeId, origin, destination, date } = useLocalSearchParams<Params>();
   const api = useApi();
+  const { t } = useLanguage();
   // Loads the trip again so the form checks against the current seat count.
   const { state, reload } = useLoad(
     useCallback(async () => {
@@ -40,9 +41,9 @@ export function BookingScreen() {
   }
   return (
     <Screen>
-      {state.status === 'loading' ? <LoadingView message="Loading trip…" /> : null}
+      {state.status === 'loading' ? <LoadingView message={t.loadingTrip} /> : null}
       {state.status === 'error' ? <ErrorView error={state.error} onRetry={reload} /> : null}
-      {state.status === 'success' ? <EmptyView message="This trip could not be found." /> : null}
+      {state.status === 'success' ? <EmptyView message={t.tripNotFound} /> : null}
     </Screen>
   );
 }
@@ -56,6 +57,7 @@ type TripBookingProps = {
 };
 
 function TripBooking({ trip, origin, destination }: TripBookingProps) {
+  const { language } = useLanguage();
   const [result, setResult] = useState<BookingResult | null>(null);
   const departure = new Date(trip.departureTime);
 
@@ -66,10 +68,10 @@ function TripBooking({ trip, origin, destination }: TripBookingProps) {
           <RouteStops origin={origin} destination={destination} inverted />
           <View style={styles.departure}>
             <AppText variant="display" color="onPrimary">
-              {formatTime(departure)}
+              {formatTime(departure, language)}
             </AppText>
             <AppText variant="caption" color="onPrimary">
-              {formatDay(departure)}
+              {formatDay(departure, language)}
             </AppText>
           </View>
         </View>
@@ -97,17 +99,18 @@ type BookingAreaProps = {
 };
 
 function BookingArea({ trip, onBooked }: BookingAreaProps) {
+  const { t } = useLanguage();
   const status = getTripStatus(trip);
   if (status === 'departed') {
-    return <EmptyView message="This trip has already departed." />;
+    return <EmptyView message={t.rejections.tripDeparted} />;
   }
   if (status === 'full') {
-    return <EmptyView message="This trip is full." />;
+    return <EmptyView message={t.rejections.tripFull} />;
   }
   return (
     <>
       <View style={styles.panel}>
-        <AppText variant="bodyStrong">{formatSeats(trip.remainingSeats)} left</AppText>
+        <AppText variant="bodyStrong">{t.seatsLeft(trip.remainingSeats)}</AppText>
       </View>
       <BookingForm trip={trip} onBooked={onBooked} />
     </>
@@ -115,6 +118,7 @@ function BookingArea({ trip, onBooked }: BookingAreaProps) {
 }
 
 function Confirmation({ booking, request }: BookingResult) {
+  const { t } = useLanguage();
   const isEarlierTry =
     booking.name !== request.name ||
     booking.phone !== request.phone ||
@@ -123,21 +127,18 @@ function Confirmation({ booking, request }: BookingResult) {
     <>
       <View accessibilityLiveRegion="polite" style={styles.panel}>
         <AppText accessibilityRole="header" variant="title">
-          Booking confirmed
+          {t.bookingConfirmed}
         </AppText>
         <AppText>
-          {formatSeats(booking.seats)} booked for {booking.name}
+          {t.bookedFor(booking.seats, booking.name)}
         </AppText>
-        <AppText>Phone: {booking.phone}</AppText>
-        <AppText>Booking ID: {booking.id}</AppText>
+        <AppText>{t.bookedPhone(booking.phone)}</AppText>
+        <AppText>{t.bookingId(booking.id)}</AppText>
         {isEarlierTry ? (
-          <AppText variant="bodyStrong">
-            Your earlier try had already gone through, so the changes you made after it were not
-            booked.
-          </AppText>
+          <AppText variant="bodyStrong">{t.earlierTry}</AppText>
         ) : null}
       </View>
-      <Button label="Back to trips" onPress={returnToTrips} />
+      <Button label={t.backToTrips} onPress={returnToTrips} />
     </>
   );
 }

@@ -11,11 +11,13 @@ import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
 import { TripList } from '@/components/TripList';
 import { SEEDED_DAYS, type Route } from '@/lib/api';
 import { formatDay, getUpcomingDays, toDateKey } from '@/lib/dates';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { useRoutes } from '@/lib/RoutesProvider';
 import { getTripsHref, saveSelection, type Selection } from '@/lib/selection';
 import { colors, radii, spacing } from '@/theme';
 
 export function TripsScreen() {
+  const { t } = useLanguage();
   const { state, reload } = useRoutes();
 
   if (state.status === 'success' && state.data.length > 0) {
@@ -23,16 +25,17 @@ export function TripsScreen() {
   }
   return (
     <Screen hero={<Welcome />}>
-      {state.status === 'loading' ? <LoadingView message="Loading routes…" /> : null}
+      {state.status === 'loading' ? <LoadingView message={t.loadingRoutes} /> : null}
       {state.status === 'error' ? <ErrorView error={state.error} onRetry={reload} /> : null}
       {state.status === 'success' ? (
-        <EmptyView message="No shuttle routes are running right now." />
+        <EmptyView message={t.noRoutes} />
       ) : null}
     </Screen>
   );
 }
 
 function TripPicker({ routes }: { routes: Route[] }) {
+  const { language, t } = useLanguage();
   const params = useLocalSearchParams<Selection>();
   const [days] = useState(() => getUpcomingDays(new Date(), SEEDED_DAYS));
   const linkedRoute = routes.find((item) => item.id === params.route);
@@ -89,11 +92,11 @@ function TripPicker({ routes }: { routes: Route[] }) {
     >
       {params.route && !linkedRoute ? (
         <Notice>
-          This link is for a route we do not run. Showing {route.origin} to {route.destination}.
+          {t.unknownRoute(t.routeName(t.place(route.origin), t.place(route.destination)))}
         </Notice>
       ) : null}
       {params.date && !linkedDay ? (
-        <Notice>There is no booking for the date in this link. Showing {formatDay(day)}.</Notice>
+        <Notice>{t.unknownDate(formatDay(day, language))}</Notice>
       ) : null}
       <TripList
         routeId={route.id}
@@ -125,14 +128,15 @@ function Notice({ children }: { children: ReactNode }) {
 }
 
 function Welcome() {
+  const { t } = useLanguage();
   return (
     <>
       <Menu current="trips" />
       <View style={styles.welcome}>
         <AppText accessibilityRole="header" variant="display" color="onPrimary">
-          Welcome, pilgrim
+          {t.welcome}
         </AppText>
-        <AppText color="onPrimary">Choose your route and day to book a shuttle seat.</AppText>
+        <AppText color="onPrimary">{t.welcomeHint}</AppText>
       </View>
     </>
   );

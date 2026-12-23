@@ -9,11 +9,10 @@ import {
   getMonthWeeks,
   toDateKey,
 } from '@/lib/dates';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { colors, radii, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
-
-const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 type Props = {
   selected: Date;
@@ -23,6 +22,7 @@ type Props = {
 };
 
 export function Calendar({ selected, availableDays, onSelect }: Props) {
+  const { language, t } = useLanguage();
   const [month, setMonth] = useState(() => getMonthStart(selected));
   const availableKeys = new Set(availableDays.map(toDateKey));
   const firstMonth = getMonthStart(availableDays[0]);
@@ -32,23 +32,23 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
     <View>
       <View style={styles.header}>
         <MonthButton
-          label="Previous month"
+          label={t.previousMonth}
           symbol="‹"
           disabled={month <= firstMonth}
           onPress={() => setMonth(getMonthStart(month, -1))}
         />
         <AppText accessibilityRole="header" variant="bodyStrong">
-          {formatMonth(month)}
+          {formatMonth(month, language)}
         </AppText>
         <MonthButton
-          label="Next month"
+          label={t.nextMonth}
           symbol="›"
           disabled={month >= lastMonth}
           onPress={() => setMonth(getMonthStart(month, 1))}
         />
       </View>
       <View style={styles.week}>
-        {weekdays.map((weekday) => (
+        {t.weekdays.map((weekday) => (
           <View key={weekday} style={styles.cell}>
             <AppText variant="caption" color="textMuted">
               {weekday}
@@ -109,10 +109,11 @@ type DayButtonProps = {
 };
 
 function DayButton({ day, selected, disabled, onPress }: DayButtonProps) {
+  const { language } = useLanguage();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={formatDay(day)}
+      accessibilityLabel={formatDay(day, language)}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}

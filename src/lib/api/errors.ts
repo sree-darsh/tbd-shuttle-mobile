@@ -4,15 +4,28 @@
  */
 export class NetworkError extends Error {
   constructor() {
-    super('Could not reach the shuttle service. Check your connection and try again.');
+    super('No reply from the shuttle service.');
     this.name = 'NetworkError';
   }
 }
 
+export type RejectionReason =
+  | 'tripMissing'
+  | 'tripDeparted'
+  | 'tripFull'
+  | 'noSeats'
+  | 'notEnoughSeats'
+  | 'bookingMissing'
+  | 'bookingDeparted';
+
 /** The server understood a booking or cancellation and refused it. */
 export class BookingRejectedError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(
+    /** A code, so the app can explain it in the pilgrim's language. */
+    readonly reason: RejectionReason,
+    readonly remainingSeats = 0
+  ) {
+    super(`Refused: ${reason}`);
     this.name = 'BookingRejectedError';
   }
 }

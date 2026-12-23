@@ -2,15 +2,15 @@ import { useFocusEffect } from 'expo-router';
 import { createContext, use, useCallback, useRef, useState, type ReactNode } from 'react';
 import { Alert } from 'react-native';
 
-import { NetworkError, useApi, type Booking } from './api';
-
-const UNCONFIRMED_ERROR =
-  'We could not confirm the cancellation, so this booking may still be active. Check your connection and try again.';
+import { BookingRejectedError, useApi, type Booking } from './api';
+import { getErrorMessage } from './errorMessage';
+import { useLanguage } from './LanguageProvider';
+import type { Messages } from './messages';
 
 type Cancellation =
   | { status: 'pending' }
   | { status: 'cancelled' }
-  | { status: 'failed'; error: string };
+  | { status: 'failed'; error: unknown };
 
 type CancellationsValue = {
   cancellations: Partial<Record<string, Cancellation>>;
@@ -18,6 +18,10 @@ type CancellationsValue = {
   /** Call while a booking is on screen. Returns a function that ends it. */
   watch: (bookingId: string) => () => void;
 };
+
+function getCancelError(error: unknown, t: Messages): string {
+  return error instanceof BookingRejectedError ? getErrorMessage(error, t) : t.cancelUnconfirmed;
+}
 
 const CancellationsContext = createContext<CancellationsValue | null>(null);
 
@@ -27,6 +31,7 @@ const CancellationsContext = createContext<CancellationsValue | null>(null);
  */
 export function CancellationsProvider({ children }: { children: ReactNode }) {
   const api = useApi();
+  const { t } = useLanguage();
   const [cancellations, setCancellations] = useState<CancellationsValue['cancellations']>({});
   const inFlight = useRef(new Set<string>());
   const watched = useRef(new Set<string>());
@@ -44,19 +49,15 @@ export function CancellationsProvider({ children }: { children: ReactNode }) {
       try {
         await api.cancelBooking(bookingId);
         update({ status: 'cancelled' });
-      } catch (reason) {
-        const error =
-          reason instanceof Error && !(reason instanceof NetworkError)
-            ? reason.message
-            : UNCONFIRMED_ERROR;
+      } catch (error) {
         update({ status: 'failed', error });
         if (!watched.current.has(bookingId)) {
-          Alert.alert(`Could not cancel booking ${bookingId}`, error);
+          Alert.alert(t.cancelFailed(bookingId), getCancelError(error, t));
         }
       }
       inFlight.current.delete(bookingId);
     },
-    [api]
+    [api, t]
   );
 
   const watch = useCallback((bookingId: string) => {
@@ -77,6 +78,7 @@ export function useCancellation(booking: Booking) {
   if (!value) {
     throw new Error('useCancellation needs a CancellationsProvider above it.');
   }
+  const { t } = useLanguage();
   const { cancellations, cancel, watch } = value;
   const cancellation = cancellations[booking.id];
   useFocusEffect(useCallback(() => watch(booking.id), [watch, booking.id]));
@@ -87,7 +89,7 @@ export function useCancellation(booking: Booking) {
     cancellation?.status === 'cancelled';
   return {
     isCancelled,
-    error: !isCancelled && cancellation?.status === 'failed' ? cancellation.error : null,
+    error: !isCancelled && cancellation?.status === 'failed' ? getCancelError(cancellation.error, t) : null,
     cancel: () => cancel(booking.id),
   };
 }

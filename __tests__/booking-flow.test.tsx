@@ -97,7 +97,7 @@ it('shows the trips for the day picked in the calendar', async () => {
 
   await fireEvent.press(screen.getByRole('button', { name: /^Date,/ }));
   const day = (date: number) =>
-    screen.getByRole('button', { name: formatDay(istDate(2026, 0, date)) });
+    screen.getByRole('button', { name: formatDay(istDate(2026, 0, date), 'en') });
   expect(day(14)).toBeDisabled();
   expect(day(22)).toBeDisabled();
   await fireEvent.press(day(16));

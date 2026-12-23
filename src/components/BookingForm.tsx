@@ -4,15 +4,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { NetworkError, useApi, type Booking, type BookingRequest, type Trip } from '@/lib/api';
 import { toBookingRequest, validateBookingForm, type BookingFormValues } from '@/lib/bookingForm';
+import { getErrorMessage } from '@/lib/errorMessage';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { FormField } from './FormField';
-import { getErrorMessage } from './StatusViews';
-
-const UNCONFIRMED_ERROR =
-  'We could not confirm your booking. Check your connection and try again here. You will not be booked twice.';
 
 type Props = {
   trip: Trip;
@@ -22,17 +20,18 @@ type Props = {
 
 export function BookingForm({ trip, onBooked }: Props) {
   const api = useApi();
+  const { t } = useLanguage();
   const [values, setValues] = useState<BookingFormValues>({ name: '', phone: '', seats: '1' });
   const [touched, setTouched] = useState({ name: false, phone: false, seats: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<unknown>(null);
   // One id for every try from this form, even if the values change in between: an earlier try
   // that seemed to fail may have been booked, and this is how the server recognises it.
   const [requestId] = useState(randomUUID);
   // State updates too late to stop a second tap that lands before the next render.
   const isInFlight = useRef(false);
 
-  const errors = validateBookingForm(values, trip.remainingSeats);
+  const errors = validateBookingForm(values, trip.remainingSeats, t);
 
   function fieldProps(field: keyof BookingFormValues) {
     return {
@@ -56,7 +55,7 @@ export function BookingForm({ trip, onBooked }: Props) {
       const request = toBookingRequest(requestId, trip.id, values);
       onBooked(await api.createBooking(request), request);
     } catch (error) {
-      setSubmitError(error instanceof NetworkError ? UNCONFIRMED_ERROR : getErrorMessage(error));
+      setSubmitError(error);
       isInFlight.current = false;
       setIsSubmitting(false);
     }
@@ -64,21 +63,28 @@ export function BookingForm({ trip, onBooked }: Props) {
 
   return (
     <View style={styles.form}>
-      <FormField label="Name" autoComplete="name" autoCapitalize="words" {...fieldProps('name')} />
+      <FormField 
+        label={t.name}
+        autoComplete="name"
+        autoCapitalize="words"
+        {...fieldProps('name')}
+      />
       <FormField
-        label="Phone number"
+        label={t.phone}
         autoComplete="tel"
         keyboardType="phone-pad"
         {...fieldProps('phone')}
       />
-      <FormField label="Number of seats" keyboardType="number-pad" {...fieldProps('seats')} />
+      <FormField label={t.seatCount} keyboardType="number-pad" {...fieldProps('seats')} />
       {submitError ? (
         <AppText accessibilityRole="alert" color="error">
-          {submitError}
+          {submitError instanceof NetworkError
+            ? t.bookingUnconfirmed
+            : getErrorMessage(submitError, t)}
         </AppText>
       ) : null}
       <Button
-        label={isSubmitting ? 'Booking…' : 'Book seats'}
+        label={isSubmitting ? t.booking : t.bookSeats}
         busy={isSubmitting}
         onPress={() => void handleSubmit()}
       />

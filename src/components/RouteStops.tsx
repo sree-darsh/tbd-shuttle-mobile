@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { useLanguage } from '@/lib/LanguageProvider';
 import { colors, spacing } from '@/theme';
 
 import { AppText } from './AppText';
@@ -13,6 +14,7 @@ type Props = {
 
 /** Origin over destination, joined by a line. */
 export function RouteStops({ origin, destination, inverted = false }: Props) {
+  const { t } = useLanguage();
   const textColor = inverted ? 'onPrimary' : 'text';
   const ringColor = inverted ? colors.onPrimary : colors.primary;
   return (
@@ -26,10 +28,10 @@ export function RouteStops({ origin, destination, inverted = false }: Props) {
       </View>
       <View style={styles.names}>
         <AppText variant="bodyStrong" color={textColor}>
-          {origin}
+          {t.place(origin)}
         </AppText>
         <AppText variant="bodyStrong" color={textColor}>
-          {destination}
+          {t.place(destination)}
         </AppText>
       </View>
     </View>

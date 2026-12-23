@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { formatDay } from '@/lib/dates';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { colors, radii, spacing, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
@@ -18,6 +19,7 @@ type Props = {
 
 /** Shows the chosen day and opens a calendar to change it. Made for the blue hero. */
 export function DateField({ value, availableDays, onChange }: Props) {
+  const { language, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
 
@@ -25,19 +27,19 @@ export function DateField({ value, availableDays, onChange }: Props) {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Date, ${formatDay(value)}`}
-        accessibilityHint="Opens a calendar"
+        accessibilityLabel={t.dateLabel(formatDay(value, language))}
+        accessibilityHint={t.dateHint}
         onPress={() => setIsOpen(true)}
         style={styles.field}
       >
-        <AppText variant="bodyStrong">{formatDay(value)}</AppText>
+        <AppText variant="bodyStrong">{formatDay(value, language)}</AppText>
         <AppText variant="label" color="action">
-          Change date
+          {t.changeDate}
         </AppText>
       </Pressable>
-      <Dialog title="Choose a date" visible={isOpen} onClose={close}>
+      <Dialog title={t.chooseDate} visible={isOpen} onClose={close}>
         <AppText variant="caption" color="textMuted">
-          Seats can be booked up to {formatDay(availableDays[availableDays.length - 1])}.
+          {t.lastDate(formatDay(availableDays[availableDays.length - 1], language))}
         </AppText>
         <Calendar
           selected={value}
@@ -47,7 +49,7 @@ export function DateField({ value, availableDays, onChange }: Props) {
             close();
           }}
         />
-        <Button label="Close" onPress={close} />
+        <Button label={t.close} onPress={close} />
       </Dialog>
     </>
   );

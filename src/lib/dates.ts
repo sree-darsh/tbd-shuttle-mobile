@@ -1,3 +1,7 @@
+import type { Language } from './messages';
+
+const locales: Record<Language, string> = { en: 'en-IN', ml: 'ml-IN' };
+
 // Trips run in India, so days and times here are always in Indian Standard Time, whatever the
 // device's time zone is. A day is the Date of its midnight in India. Do not use local methods
 // such as getDate() or setHours() on these.
@@ -46,8 +50,8 @@ export function getMonthStart(date: Date, offset = 0): Date {
   return istDate(year, month + offset, 1);
 }
 
-export function formatDay(date: Date): string {
-  return date.toLocaleDateString('en-IN', {
+export function formatDay(date: Date, language: Language): string {
+  return date.toLocaleDateString(locales[language], {
     timeZone: TIME_ZONE,
     weekday: 'short',
     day: 'numeric',
@@ -55,8 +59,8 @@ export function formatDay(date: Date): string {
   });
 }
 
-export function formatTime(date: Date): string {
-  return date.toLocaleTimeString('en-IN', {
+export function formatTime(date: Date, language: Language): string {
+  return date.toLocaleTimeString(locales[language], {
     timeZone: TIME_ZONE,
     hour: 'numeric',
     minute: '2-digit',
@@ -64,8 +68,12 @@ export function formatTime(date: Date): string {
   });
 }
 
-export function formatMonth(date: Date): string {
-  return date.toLocaleDateString('en-IN', { timeZone: TIME_ZONE, month: 'long', year: 'numeric' });
+export function formatMonth(date: Date, language: Language): string {
+  return date.toLocaleDateString(locales[language], {
+    timeZone: TIME_ZONE,
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 /** Weeks of a month, Sunday first, with null where a week runs outside the month. */

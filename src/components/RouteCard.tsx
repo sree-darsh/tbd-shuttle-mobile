@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, type LayoutChangeEvent } from 'react-native';
 
 import type { Route } from '@/lib/api';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { colors, radii, spacing } from '@/theme';
 
 import { RouteStops } from './RouteStops';
@@ -13,10 +14,11 @@ type Props = {
 };
 
 export function RouteCard({ route, selected, onPress, onLayout }: Props) {
+  const { t } = useLanguage();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${route.origin} to ${route.destination}`}
+      accessibilityLabel={t.routeName(t.place(route.origin), t.place(route.destination))}
       accessibilityState={{ selected }}
       onPress={onPress}
       onLayout={onLayout}

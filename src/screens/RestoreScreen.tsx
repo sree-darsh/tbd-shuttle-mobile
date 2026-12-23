@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 
 import { Screen } from '@/components/Screen';
 import { LoadingView } from '@/components/StatusViews';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { getTripsHref, loadSelection, type Selection } from '@/lib/selection';
 
 /** Where the app starts without a deep link: goes to the trips that were last shown. */
 export function RestoreScreen() {
+  const { t } = useLanguage();
   const [selection, setSelection] = useState<Selection | null>(null);
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export function RestoreScreen() {
   }
   return (
     <Screen>
-      <LoadingView message="Loading routes…" />
+      <LoadingView message={t.loadingRoutes} />
     </Screen>
   );
 }
