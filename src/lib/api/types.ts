@@ -15,6 +15,8 @@ export type Trip = {
 };
 
 export type BookingRequest = {
+  /** Unique to one booking. Send the same one again to retry without booking twice. */
+  requestId: string;
   tripId: string;
   name: string;
   phone: string;
@@ -34,6 +36,7 @@ export interface ShuttleApi {
   getRoutes(): Promise<Route[]>;
   /** `date` is a local calendar day as YYYY-MM-DD. */
   getTrips(routeId: string, date: string): Promise<Trip[]>;
+  /** Repeating a `requestId` that was already booked returns that booking, unchanged. */
   createBooking(request: BookingRequest): Promise<Booking>;
   /** Every booking made with this phone number, earliest departure first. */
   getBooking(phone: string): Promise<BookingDetails[]>;

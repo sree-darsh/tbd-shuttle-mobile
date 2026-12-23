@@ -18,7 +18,7 @@ function makeApi(trip: Trip, failureRate = 0) {
   return new MockShuttleApi({ failureRate, minDelayMs: 0, maxDelayMs: 0, trips: [trip] });
 }
 
-const request = { tripId: 'trip', name: 'Anand', phone: '9876543210', seats: 3 };
+const request = { requestId: 'first', tripId: 'trip', name: 'Anand', phone: '9876543210', seats: 3 };
 
 async function remainingSeats(api: MockShuttleApi, trip: Trip) {
   const [found] = await api.getTrips(trip.routeId, toDateKey(new Date(trip.departureTime)));
@@ -57,14 +57,28 @@ describe('network simulation', () => {
     await expect(api.getRoutes()).resolves.toHaveLength(3);
   });
 
-  it('does not take seats when a booking call fails', async () => {
+  it('takes no seats when a booking request is lost', async () => {
     const trip = makeTrip();
     const api = makeApi(trip, 0.2);
-    jest.spyOn(Math, 'random').mockReturnValue(0);
+    // The delay, then a failure, then not reaching the server.
+    jest.spyOn(Math, 'random').mockReturnValue(0.9).mockReturnValueOnce(0).mockReturnValueOnce(0);
     await expect(api.createBooking(request)).rejects.toThrow(NetworkError);
-    jest.spyOn(Math, 'random').mockReturnValue(0.9);
 
     expect(await remainingSeats(api, trip)).toBe(10);
+  });
+
+  it('returns the first booking on a retry when only the reply was lost', async () => {
+    // The first try takes every seat, so a retry checked as new would be refused as full.
+    const trip = makeTrip({ remainingSeats: 3 });
+    const api = makeApi(trip, 0.2);
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0);
+    await expect(api.createBooking(request)).rejects.toThrow(NetworkError);
+    random.mockReturnValue(0.9);
+    expect(await remainingSeats(api, trip)).toBe(0);
+
+    await expect(api.createBooking(request)).resolves.toMatchObject({ id: 'BK1001', seats: 3 });
+    expect(await remainingSeats(api, trip)).toBe(0);
+    expect(await api.getBooking(request.phone)).toHaveLength(1);
   });
 });
 
@@ -93,12 +107,23 @@ describe('createBooking', () => {
     expect(await remainingSeats(api, trip)).toBe(7);
   });
 
+  it('books once when the same request arrives twice together', async () => {
+    const trip = makeTrip();
+    const api = makeApi(trip);
+    const [first, second] = await Promise.all([
+      api.createBooking(request),
+      api.createBooking(request),
+    ]);
+    expect(second).toEqual(first);
+    expect(await remainingSeats(api, trip)).toBe(7);
+  });
+
   it('never oversells when bookings arrive together', async () => {
     const trip = makeTrip();
     const api = makeApi(trip);
     const results = await Promise.allSettled([
       api.createBooking({ ...request, seats: 6 }),
-      api.createBooking({ ...request, seats: 6 }),
+      api.createBooking({ ...request, requestId: 'second', seats: 6 }),
     ]);
     expect(results.map(({ status }) => status).sort()).toEqual(['fulfilled', 'rejected']);
     expect(await remainingSeats(api, trip)).toBe(4);
@@ -123,8 +148,13 @@ it('getBooking returns only the bookings for that phone, earliest departure firs
     trips: [later, sooner],
   });
   await api.createBooking({ ...request, tripId: 'later' });
-  await api.createBooking({ ...request, tripId: 'sooner' });
-  await api.createBooking({ ...request, tripId: 'sooner', phone: '9000000000' });
+  await api.createBooking({ ...request, requestId: 'second', tripId: 'sooner' });
+  await api.createBooking({
+    ...request,
+    requestId: 'third',
+    tripId: 'sooner',
+    phone: '9000000000',
+  });
 
   const bookings = await api.getBooking(request.phone);
   expect(bookings.map(({ trip }) => trip.id)).toEqual(['sooner', 'later']);

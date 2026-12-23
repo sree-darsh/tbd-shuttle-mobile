@@ -9,7 +9,7 @@ import { RouteStops } from '@/components/RouteStops';
 import { Screen } from '@/components/Screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
 import { useLoad } from '@/hooks/useLoad';
-import { useApi, type Booking, type Trip } from '@/lib/api';
+import { useApi, type Booking, type BookingRequest, type Trip } from '@/lib/api';
 import { formatDay, formatTime } from '@/lib/dates';
 import { formatSeats } from '@/lib/seats';
 import { returnToTrips } from '@/lib/selection';
@@ -47,6 +47,8 @@ export function BookingScreen() {
   );
 }
 
+type BookingResult = { booking: Booking; request: BookingRequest };
+
 type TripBookingProps = {
   trip: Trip;
   origin: string;
@@ -54,7 +56,7 @@ type TripBookingProps = {
 };
 
 function TripBooking({ trip, origin, destination }: TripBookingProps) {
-  const [booking, setBooking] = useState<Booking | null>(null);
+  const [result, setResult] = useState<BookingResult | null>(null);
   const departure = new Date(trip.departureTime);
 
   return (
@@ -75,10 +77,13 @@ function TripBooking({ trip, origin, destination }: TripBookingProps) {
     >
       <KeyboardAvoidingView behavior="padding" style={styles.container}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          {booking ? (
-            <Confirmation booking={booking} />
+          {result ? (
+            <Confirmation {...result} />
           ) : (
-            <BookingArea trip={trip} onBooked={setBooking} />
+            <BookingArea
+              trip={trip}
+              onBooked={(booking, request) => setResult({ booking, request })}
+            />
           )}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -86,7 +91,12 @@ function TripBooking({ trip, origin, destination }: TripBookingProps) {
   );
 }
 
-function BookingArea({ trip, onBooked }: { trip: Trip; onBooked: (booking: Booking) => void }) {
+type BookingAreaProps = {
+  trip: Trip;
+  onBooked: (booking: Booking, request: BookingRequest) => void;
+};
+
+function BookingArea({ trip, onBooked }: BookingAreaProps) {
   const status = getTripStatus(trip);
   if (status === 'departed') {
     return <EmptyView message="This trip has already departed." />;
@@ -104,7 +114,11 @@ function BookingArea({ trip, onBooked }: { trip: Trip; onBooked: (booking: Booki
   );
 }
 
-function Confirmation({ booking }: { booking: Booking }) {
+function Confirmation({ booking, request }: BookingResult) {
+  const isEarlierTry =
+    booking.name !== request.name ||
+    booking.phone !== request.phone ||
+    booking.seats !== request.seats;
   return (
     <>
       <View accessibilityLiveRegion="polite" style={styles.panel}>
@@ -114,7 +128,14 @@ function Confirmation({ booking }: { booking: Booking }) {
         <AppText>
           {formatSeats(booking.seats)} booked for {booking.name}
         </AppText>
+        <AppText>Phone: {booking.phone}</AppText>
         <AppText>Booking ID: {booking.id}</AppText>
+        {isEarlierTry ? (
+          <AppText variant="bodyStrong">
+            Your earlier try had already gone through, so the changes you made after it were not
+            booked.
+          </AppText>
+        ) : null}
       </View>
       <Button label="Back to trips" onPress={returnToTrips} />
     </>

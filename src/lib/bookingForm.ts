@@ -34,8 +34,13 @@ export function validateBookingForm(
 }
 
 /** Call only with values that passed `validateBookingForm`. */
-export function toBookingRequest(tripId: string, values: BookingFormValues): BookingRequest {
+export function toBookingRequest(
+  requestId: string,
+  tripId: string,
+  values: BookingFormValues
+): BookingRequest {
   return {
+    requestId,
     tripId,
     name: values.name.trim(),
     phone: normalizePhone(values.phone) ?? values.phone,

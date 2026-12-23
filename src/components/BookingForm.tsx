@@ -1,7 +1,8 @@
+import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useApi, type Booking, type Trip } from '@/lib/api';
+import { NetworkError, useApi, type Booking, type BookingRequest, type Trip } from '@/lib/api';
 import { toBookingRequest, validateBookingForm, type BookingFormValues } from '@/lib/bookingForm';
 import { spacing } from '@/theme';
 
@@ -10,9 +11,13 @@ import { Button } from './Button';
 import { FormField } from './FormField';
 import { getErrorMessage } from './StatusViews';
 
+const UNCONFIRMED_ERROR =
+  'We could not confirm your booking. Check your connection and try again here. You will not be booked twice.';
+
 type Props = {
   trip: Trip;
-  onBooked: (booking: Booking) => void;
+  /** `request` is what the pilgrim last asked for, which `booking` may differ from. */
+  onBooked: (booking: Booking, request: BookingRequest) => void;
 };
 
 export function BookingForm({ trip, onBooked }: Props) {
@@ -21,6 +26,9 @@ export function BookingForm({ trip, onBooked }: Props) {
   const [touched, setTouched] = useState({ name: false, phone: false, seats: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // One id for every try from this form, even if the values change in between: an earlier try
+  // that seemed to fail may have been booked, and this is how the server recognises it.
+  const [requestId] = useState(randomUUID);
   // State updates too late to stop a second tap that lands before the next render.
   const isInFlight = useRef(false);
 
@@ -45,12 +53,13 @@ export function BookingForm({ trip, onBooked }: Props) {
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      onBooked(await api.createBooking(toBookingRequest(trip.id, values)));
+      const request = toBookingRequest(requestId, trip.id, values);
+      onBooked(await api.createBooking(request), request);
     } catch (error) {
-      setSubmitError(getErrorMessage(error));
+      setSubmitError(error instanceof NetworkError ? UNCONFIRMED_ERROR : getErrorMessage(error));
+      isInFlight.current = false;
+      setIsSubmitting(false);
     }
-    isInFlight.current = false;
-    setIsSubmitting(false);
   }
 
   return (

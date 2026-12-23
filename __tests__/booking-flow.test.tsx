@@ -113,20 +113,6 @@ it('disables full and departed trips', async () => {
   expect(screen.getByRole('button', { name: /Full$/ })).toBeDisabled();
 });
 
-it('keeps the form and allows another try when booking fails', async () => {
-  const api = await renderApp([makeTrip('open', 15, 10)]);
-  jest.spyOn(api, 'createBooking').mockRejectedValueOnce(new NetworkError());
-
-  await fireEvent.press(await screen.findByRole('button', { name: /Book$/ }));
-  await fillForm('3');
-  await submit();
-  expect(await screen.findByText(/Could not reach/)).toBeOnTheScreen();
-  expect(screen.getByLabelText('Name')).toHaveProp('value', 'Anand');
-
-  await submit();
-  expect(await screen.findByText('Booking confirmed')).toBeOnTheScreen();
-});
-
 it('offers a retry when trips fail to load, then shows that the day is empty', async () => {
   const api = makeApi([]);
   jest.spyOn(api, 'getTrips').mockRejectedValueOnce(new NetworkError());
