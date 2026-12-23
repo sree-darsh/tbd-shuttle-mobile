@@ -6,7 +6,7 @@ import { createSeedTrips, seedRoutes } from './seed';
 import type { Booking, BookingDetails, BookingRequest, Route, ShuttleApi, Trip } from './types';
 
 export type MockShuttleApiOptions = {
-  /** Probability from 0 to 1 that a call fails. */
+  /** Probability from 0 to 1 that a call fails. Half of failed bookings are saved anyway. */
   failureRate?: number;
   minDelayMs?: number;
   maxDelayMs?: number;
@@ -53,9 +53,30 @@ export class MockShuttleApi implements ShuttleApi {
   }
 
   async createBooking(request: BookingRequest): Promise<Booking> {
-    await this.simulateNetwork();
+    await this.simulateDelay();
+    if (!this.isCallLost()) {
+      return this.saveBooking(request);
+    }
+    // Either the request was lost on the way, or it was handled and only the reply was lost.
+    // The app cannot tell which.
+    if (Math.random() < 0.5) {
+      try {
+        this.saveBooking(request);
+      } catch {
+        // The reply saying why it was refused is lost too.
+      }
+    }
+    throw new NetworkError();
+  }
 
-    // No awaits below this line: concurrent bookings must not oversell a trip.
+  /** Not async: bookings that arrive together must not oversell a trip or repeat a request. */
+  private saveBooking(request: BookingRequest): Booking {
+    // Comes before every other check, because the first try may have taken the last seats.
+    const existing = this.bookings.find(({ requestId }) => requestId === request.requestId);
+    if (existing) {
+      return { ...existing };
+    }
+
     const trip = this.trips.find(({ id }) => id === request.tripId);
     if (!trip) {
       throw new BookingRejectedError('This trip no longer exists.');
@@ -91,12 +112,19 @@ export class MockShuttleApi implements ShuttleApi {
       .sort((a, b) => Date.parse(a.trip.departureTime) - Date.parse(b.trip.departureTime));
   }
 
-  /** Failures happen before any data changes, so a failed call has no effect. */
   private async simulateNetwork(): Promise<void> {
-    const delayMs = this.minDelayMs + Math.random() * (this.maxDelayMs - this.minDelayMs);
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
-    if (Math.random() < this.failureRate) {
+    await this.simulateDelay();
+    if (this.isCallLost()) {
       throw new NetworkError();
     }
+  }
+
+  private async simulateDelay(): Promise<void> {
+    const delayMs = this.minDelayMs + Math.random() * (this.maxDelayMs - this.minDelayMs);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+
+  private isCallLost(): boolean {
+    return Math.random() < this.failureRate;
   }
 }
