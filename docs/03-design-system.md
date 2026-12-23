@@ -8,7 +8,7 @@ The palette comes from the bus app reference design: blue hero, white sheet, blu
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `heroStart`, `heroEnd` | `#1B4F91`, `#2470C6` | The hero's gradient, top to bottom. The header is `heroStart` |
+| `heroStart`, `heroEnd` | `#143A6B`, `#2470C6` | The hero's gradient, top to bottom. The header is `heroStart` |
 | `primary` | `#1D66B8` | Buttons, links, origin marker, selected states, splash screen |
 | `onPrimary` | `#FFFFFF` | Text on `primary` and the hero |
 | `onPrimaryBorder` | White at 50% | Outlines on the hero |

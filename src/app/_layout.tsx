@@ -8,7 +8,7 @@ import { LanguageProvider, useLanguage } from '@/lib/LanguageProvider';
 import { RoutesProvider } from '@/lib/RoutesProvider';
 import { colors } from '@/theme';
 
-const TITLE_SIZE = 22;
+const TITLE_SIZE = 18;
 
 // The first hides the arrow on phones, the second in browsers.
 const noBackArrow = { headerBackVisible: false, headerLeft: () => null };

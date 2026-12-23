@@ -1,6 +1,6 @@
 export const colors = {
-  /** The header, and the top of the hero's gradient. */
-  heroStart: '#1B4F91',
+  /** The header, and the top of the hero's gradient. Dark, so the title stands out. */
+  heroStart: '#143A6B',
   /** The bottom of the hero's gradient. The lightest blue that white text is readable on. */
   heroEnd: '#2470C6',
   /** Buttons, links and selected states. Between the two hero blues, so they match it. */
