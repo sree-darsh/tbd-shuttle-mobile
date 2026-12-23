@@ -14,11 +14,12 @@ The palette comes from the bus app reference design: blue hero, white sheet, bri
 | `action` | `#1F54FB` | Buttons |
 | `tint` | `#D7EAFF` | Information panels, pressed cards |
 | `surface` | `#FFFFFF` | Sheet, cards, inputs |
-| `surfaceMuted` | `#F3F6FA` | Trips that cannot be booked |
 | `border` | `#CDD5DF` | Card and input outlines |
 | `text`, `textMuted` | `#0B1220`, `#4B5563` | Main and secondary text |
 | `destination` | `#2EB843` | Destination marker only, too light for text |
 | `error` | `#B91C1C` | Form and booking errors |
+| `full`, `fullSoft` | `#B91C1C`, `#FEE2E2` | Full trips: red text and outline on light red |
+| `departed`, `departedSoft` | `#92400E`, `#FEF3C7` | Departed trips: amber text and outline on light amber |
 
 The reference fades its blues to lighter shades. White text on those is hard to read, so the app uses the deeper blues, which give at least 5:1 contrast with white.
 
@@ -42,3 +43,9 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 | `TripCard` | Departure time, seats left and booking status |
 | `FormField` | Labelled input with an error message |
 | `LoadingView`, `EmptyView`, `ErrorView` | What to show when there is no content yet |
+
+## Splash screen
+
+- Installed builds show `assets/splash-bus.png` on the `primary` blue while the app starts. This is set in `app.json`, so changing it needs a new build.
+- `SplashOverlay` then shows the same bus driving off, which takes about a second. Routes load behind it. With the phone's reduce motion setting on, the bus fades out instead.
+- Expo Go shows the app icon instead of the first part, so only the animation is visible there.
