@@ -13,6 +13,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: 'Pilgrim Shuttle' }} />
+        <Stack.Screen name="book" options={{ title: 'Book seats' }} />
       </Stack>
       <StatusBar style="dark" />
     </>
