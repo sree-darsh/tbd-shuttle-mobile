@@ -7,15 +7,15 @@ import BookingsRoute from '@/app/bookings';
 import IndexRoute from '@/app/index';
 import TripsRoute from '@/app/trips';
 import { ApiContext, MockShuttleApi, NetworkError, type Trip } from '@/lib/api';
-import { formatDay } from '@/lib/dates';
+import { formatDay, istDate } from '@/lib/dates';
 
-const NOW = new Date(2026, 0, 15, 12);
+const NOW = istDate(2026, 0, 15, 12);
 
 function makeTrip(id: string, hour: number, remainingSeats: number): Trip {
   return {
     id,
     routeId: 'LK-PMB',
-    departureTime: new Date(2026, 0, 15, hour).toISOString(),
+    departureTime: istDate(2026, 0, 15, hour).toISOString(),
     seatCapacity: 40,
     remainingSeats,
   };
@@ -90,14 +90,14 @@ it('does not send a booking for more seats than remain', async () => {
 it('shows the trips for the day picked in the calendar', async () => {
   const nextDay = {
     ...makeTrip('next-day', 15, 21),
-    departureTime: new Date(2026, 0, 16, 15).toISOString(),
+    departureTime: istDate(2026, 0, 16, 15).toISOString(),
   };
   await renderApp([makeTrip('today', 15, 10), nextDay]);
   expect(await screen.findByText('10 of 40 seats left')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole('button', { name: /^Date,/ }));
   const day = (date: number) =>
-    screen.getByRole('button', { name: formatDay(new Date(2026, 0, date)) });
+    screen.getByRole('button', { name: formatDay(istDate(2026, 0, date)) });
   expect(day(14)).toBeDisabled();
   expect(day(22)).toBeDisabled();
   await fireEvent.press(day(16));

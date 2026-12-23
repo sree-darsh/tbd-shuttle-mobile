@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { formatDay, formatMonth, getMonthWeeks, toDateKey } from '@/lib/dates';
+import {
+  formatDay,
+  formatMonth,
+  getDayOfMonth,
+  getMonthStart,
+  getMonthWeeks,
+  toDateKey,
+} from '@/lib/dates';
 import { colors, radii, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
@@ -16,10 +23,10 @@ type Props = {
 };
 
 export function Calendar({ selected, availableDays, onSelect }: Props) {
-  const [month, setMonth] = useState(() => startOfMonth(selected));
+  const [month, setMonth] = useState(() => getMonthStart(selected));
   const availableKeys = new Set(availableDays.map(toDateKey));
-  const firstMonth = startOfMonth(availableDays[0]);
-  const lastMonth = startOfMonth(availableDays[availableDays.length - 1]);
+  const firstMonth = getMonthStart(availableDays[0]);
+  const lastMonth = getMonthStart(availableDays[availableDays.length - 1]);
 
   return (
     <View>
@@ -28,7 +35,7 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
           label="Previous month"
           symbol="‹"
           disabled={month <= firstMonth}
-          onPress={() => setMonth(addMonths(month, -1))}
+          onPress={() => setMonth(getMonthStart(month, -1))}
         />
         <AppText accessibilityRole="header" variant="bodyStrong">
           {formatMonth(month)}
@@ -37,7 +44,7 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
           label="Next month"
           symbol="›"
           disabled={month >= lastMonth}
-          onPress={() => setMonth(addMonths(month, 1))}
+          onPress={() => setMonth(getMonthStart(month, 1))}
         />
       </View>
       <View style={styles.week}>
@@ -49,7 +56,7 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
           </View>
         ))}
       </View>
-      {getMonthWeeks(month.getFullYear(), month.getMonth()).map((week, weekIndex) => (
+      {getMonthWeeks(month).map((week, weekIndex) => (
         <View key={weekIndex} style={styles.week}>
           {week.map((day, weekday) =>
             day ? (
@@ -68,14 +75,6 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
       ))}
     </View>
   );
-}
-
-function startOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-
-function addMonths(month: Date, count: number): Date {
-  return new Date(month.getFullYear(), month.getMonth() + count, 1);
 }
 
 type MonthButtonProps = {
@@ -128,7 +127,7 @@ function DayButton({ day, selected, disabled, onPress }: DayButtonProps) {
         variant={disabled ? 'body' : 'bodyStrong'}
         color={selected ? 'onPrimary' : disabled ? 'textMuted' : 'primary'}
       >
-        {day.getDate()}
+        {getDayOfMonth(day)}
       </AppText>
     </Pressable>
   );

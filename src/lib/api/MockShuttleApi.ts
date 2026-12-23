@@ -1,12 +1,13 @@
 import { toDateKey } from '@/lib/dates';
 import { formatSeats } from '@/lib/seats';
+import { DEPARTED_CANCEL_REASON, hasDeparted } from '@/lib/tripStatus';
 
 import { BookingRejectedError, NetworkError } from './errors';
 import { createSeedTrips, seedRoutes } from './seed';
 import type { Booking, BookingDetails, BookingRequest, Route, ShuttleApi, Trip } from './types';
 
 export type MockShuttleApiOptions = {
-  /** Probability from 0 to 1 that a call fails. Half of failed bookings are saved anyway. */
+  /** Probability from 0 to 1 that a call fails. Half of failed changes are saved anyway. */
   failureRate?: number;
   minDelayMs?: number;
   maxDelayMs?: number;
@@ -53,15 +54,24 @@ export class MockShuttleApi implements ShuttleApi {
   }
 
   async createBooking(request: BookingRequest): Promise<Booking> {
+    return this.sendChange(() => this.saveBooking(request));
+  }
+
+  async cancelBooking(bookingId: string): Promise<Booking> {
+    return this.sendChange(() => this.saveCancellation(bookingId));
+  }
+
+  /** `save` is not async: changes that arrive together must not see each other half done. */
+  private async sendChange<T>(save: () => T): Promise<T> {
     await this.simulateDelay();
     if (!this.isCallLost()) {
-      return this.saveBooking(request);
+      return save();
     }
     // Either the request was lost on the way, or it was handled and only the reply was lost.
     // The app cannot tell which.
     if (Math.random() < 0.5) {
       try {
-        this.saveBooking(request);
+        save();
       } catch {
         // The reply saying why it was refused is lost too.
       }
@@ -69,7 +79,6 @@ export class MockShuttleApi implements ShuttleApi {
     throw new NetworkError();
   }
 
-  /** Not async: bookings that arrive together must not oversell a trip or repeat a request. */
   private saveBooking(request: BookingRequest): Booking {
     // Comes before every other check, because the first try may have taken the last seats.
     const existing = this.bookings.find(({ requestId }) => requestId === request.requestId);
@@ -81,7 +90,7 @@ export class MockShuttleApi implements ShuttleApi {
     if (!trip) {
       throw new BookingRejectedError('This trip no longer exists.');
     }
-    if (Date.parse(trip.departureTime) <= Date.now()) {
+    if (hasDeparted(trip)) {
       throw new BookingRejectedError('This trip has already departed.');
     }
     if (trip.remainingSeats === 0) {
@@ -94,9 +103,29 @@ export class MockShuttleApi implements ShuttleApi {
       throw new BookingRejectedError(`Only ${formatSeats(trip.remainingSeats)} left on this trip.`);
     }
 
-    const booking: Booking = { ...request, id: `BK${1001 + this.bookings.length}` };
+    const booking: Booking = {
+      ...request,
+      id: `BK${1001 + this.bookings.length}`,
+      status: 'confirmed',
+    };
     trip.remainingSeats -= request.seats;
     this.bookings.push(booking);
+    return { ...booking };
+  }
+
+  private saveCancellation(bookingId: string): Booking {
+    const booking = this.bookings.find(({ id }) => id === bookingId);
+    const trip = this.trips.find(({ id }) => id === booking?.tripId);
+    if (!booking || !trip) {
+      throw new BookingRejectedError('This booking no longer exists.');
+    }
+    if (booking.status === 'confirmed') {
+      if (hasDeparted(trip)) {
+        throw new BookingRejectedError(DEPARTED_CANCEL_REASON);
+      }
+      booking.status = 'cancelled';
+      trip.remainingSeats += booking.seats;
+    }
     return { ...booking };
   }
 

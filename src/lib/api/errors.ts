@@ -1,6 +1,6 @@
 /**
  * No reply arrived. The server may still have handled the call, so only retry a booking
- * with the same `requestId`.
+ * with the same `requestId`. Cancelling can always be repeated.
  */
 export class NetworkError extends Error {
   constructor() {
@@ -9,7 +9,7 @@ export class NetworkError extends Error {
   }
 }
 
-/** The server understood the booking and refused it. */
+/** The server understood a booking or cancellation and refused it. */
 export class BookingRejectedError extends Error {
   constructor(message: string) {
     super(message);

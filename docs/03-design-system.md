@@ -21,6 +21,7 @@ The palette comes from the bus app reference design: blue hero, white sheet, bri
 | `error` | `#B91C1C` | Form and booking errors |
 | `full`, `fullSoft` | `#B91C1C`, `#FEE2E2` | Full trips: red text and outline on light red |
 | `departed`, `departedSoft` | `#92400E`, `#FEF3C7` | Departed trips: amber text and outline on light amber |
+| `cancelledSoft` | `#F3F4F6` | Behind cancelled bookings |
 
 The reference fades its blues to lighter shades. White text on those is hard to read, so the app uses the deeper blues, which give at least 5:1 contrast with white.
 
@@ -37,9 +38,10 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 | --- | --- |
 | `Screen` | Page layout: optional blue hero with a white sheet below |
 | `AppText` | All text, with a `variant` and a `color` from the theme |
-| `Button` | Main action, with disabled and busy states |
+| `Button` | Main action, with disabled and busy states, and a `danger` variant for cancelling |
+| `Dialog` | Panel over a dimmed page |
 | `Menu` | Switches between the main screens, at the top of the hero |
-| `BookingCard` | One booking with its route, departure and seats |
+| `BookingCard` | One booking with its route, departure, seats and status, and a way to cancel it |
 | `DateField` | The chosen day, with a calendar to change it |
 | `Calendar` | Month grid where only the available days can be picked |
 | `RouteStops` | Origin and destination joined by a line |

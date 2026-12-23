@@ -1,4 +1,4 @@
-import { getUpcomingDays, toDateKey } from '@/lib/dates';
+import { atTime, getUpcomingDays, toDateKey } from '@/lib/dates';
 
 import type { Route, Trip } from './types';
 
@@ -26,12 +26,10 @@ export function createSeedTrips(now: Date): Trip[] {
   return seedRoutes.flatMap((route) =>
     getUpcomingDays(now, SEEDED_DAYS).flatMap((day) =>
       timetable.map(({ hour, minute, remainingSeats }) => {
-        const departure = new Date(day);
-        departure.setHours(hour, minute);
         return {
           id: `${route.id}_${toDateKey(day)}_${hour}-${minute}`,
           routeId: route.id,
-          departureTime: departure.toISOString(),
+          departureTime: atTime(day, hour, minute).toISOString(),
           seatCapacity: 40,
           remainingSeats,
         };

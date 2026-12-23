@@ -9,19 +9,34 @@ type Props = {
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
+  /** `danger` is for actions that take something away. */
+  variant?: 'primary' | 'danger';
+  accessibilityLabel?: string;
 };
 
-export function Button({ label, onPress, disabled = false, busy = false }: Props) {
+export function Button({
+  label,
+  onPress,
+  disabled = false,
+  busy = false,
+  variant = 'primary',
+  accessibilityLabel,
+}: Props) {
   const isDisabled = disabled || busy;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: isDisabled, busy }}
       disabled={isDisabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, (pressed || isDisabled) && styles.dimmed]}
+      style={({ pressed }) => [
+        styles.button,
+        variant === 'danger' && styles.danger,
+        (pressed || isDisabled) && styles.dimmed,
+      ]}
     >
-      <AppText variant="bodyStrong" color="onPrimary">
+      <AppText variant="bodyStrong" color={variant === 'danger' ? 'error' : 'onPrimary'}>
         {label}
       </AppText>
     </Pressable>
@@ -36,6 +51,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     borderRadius: radii.control,
     backgroundColor: colors.action,
+  },
+  danger: {
+    borderWidth: 1,
+    borderColor: colors.error,
+    backgroundColor: colors.surface,
   },
   dimmed: {
     opacity: 0.6,

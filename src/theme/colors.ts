@@ -20,4 +20,5 @@ export const colors = {
   fullSoft: '#FEE2E2',
   departed: '#92400E',
   departedSoft: '#FEF3C7',
+  cancelledSoft: '#F3F4F6',
 } as const;
