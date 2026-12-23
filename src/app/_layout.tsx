@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { SplashOverlay } from '@/components/SplashOverlay';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
@@ -19,6 +20,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ title: 'Pilgrim Shuttle' }} />
         <Stack.Screen name="book" options={{ title: 'Book seats' }} />
       </Stack>
+      <SplashOverlay />
       <StatusBar style="light" />
     </>
   );
