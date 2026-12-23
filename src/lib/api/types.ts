@@ -23,8 +23,11 @@ export type BookingRequest = {
   seats: number;
 };
 
+export type BookingStatus = 'confirmed' | 'cancelled';
+
 export type Booking = BookingRequest & {
   id: string;
+  status: BookingStatus;
 };
 
 export type BookingDetails = Booking & {
@@ -34,10 +37,12 @@ export type BookingDetails = Booking & {
 
 export interface ShuttleApi {
   getRoutes(): Promise<Route[]>;
-  /** `date` is a local calendar day as YYYY-MM-DD. */
+  /** `date` is a calendar day in India as YYYY-MM-DD. */
   getTrips(routeId: string, date: string): Promise<Trip[]>;
   /** Repeating a `requestId` that was already booked returns that booking, unchanged. */
   createBooking(request: BookingRequest): Promise<Booking>;
   /** Every booking made with this phone number, earliest departure first. */
   getBooking(phone: string): Promise<BookingDetails[]>;
+  /** Gives the seats back. Safe to repeat: a cancelled booking is returned unchanged. */
+  cancelBooking(bookingId: string): Promise<Booking>;
 }

@@ -160,3 +160,26 @@ it('getBooking returns only the bookings for that phone, earliest departure firs
   expect(bookings.map(({ trip }) => trip.id)).toEqual(['sooner', 'later']);
   expect(bookings[0].route.origin).toBe('Nilakkal');
 });
+
+describe('cancelBooking', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('gives the seats back once, however often it is repeated', async () => {
+    const trip = makeTrip();
+    const api = makeApi(trip);
+    const { id } = await api.createBooking(request);
+    await expect(api.cancelBooking(id)).resolves.toMatchObject({ id, status: 'cancelled' });
+    await expect(api.cancelBooking(id)).resolves.toMatchObject({ id, status: 'cancelled' });
+
+    expect(await remainingSeats(api, trip)).toBe(10);
+    expect(await api.getBooking(request.phone)).toMatchObject([{ id, status: 'cancelled' }]);
+  });
+
+  it('refuses once the trip has departed', async () => {
+    const trip = makeTrip();
+    const api = makeApi(trip);
+    const { id } = await api.createBooking(request);
+    jest.spyOn(Date, 'now').mockReturnValue(Date.parse(trip.departureTime));
+    await expect(api.cancelBooking(id)).rejects.toThrow(/already departed/);
+  });
+});
