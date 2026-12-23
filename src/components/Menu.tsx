@@ -42,7 +42,11 @@ function MenuItem({ label, selected, onPress }: MenuItemProps) {
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       onPress={selected ? undefined : onPress}
-      style={[styles.item, selected && styles.selected]}
+      style={({ pressed }) => [
+        styles.item,
+        selected && styles.selected,
+        pressed && !selected && styles.pressed,
+      ]}
     >
       <AppText
         variant="label"
@@ -60,11 +64,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.onPrimaryBorder,
-    borderRadius: radii.control,
-    overflow: 'hidden',
+    marginTop: spacing.xs,
+    marginBottom: spacing.xl,
+    padding: spacing.xs,
+    borderRadius: radii.card,
+    backgroundColor: colors.heroTrack,
   },
   item: {
     // Side by side, or one above the other when a label needs more than half the width.
@@ -76,6 +80,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.xs,
+    borderRadius: radii.control,
   },
   label: {
     maxWidth: '100%',
@@ -83,5 +88,8 @@ const styles = StyleSheet.create({
   },
   selected: {
     backgroundColor: colors.surface,
+  },
+  pressed: {
+    backgroundColor: colors.heroTrack,
   },
 });

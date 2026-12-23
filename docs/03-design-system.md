@@ -11,6 +11,7 @@ The palette comes from the bus app reference design: blue hero, white sheet, bri
 | `primary` | `#126FC8` | Header, hero area, origin marker, selected text |
 | `onPrimary` | `#FFFFFF` | Text on `primary` and `action` |
 | `onPrimaryBorder` | White at 50% | Outlines on the hero |
+| `heroTrack` | Dark at 25% | Behind the menu tabs on the hero |
 | `action` | `#1F54FB` | Buttons |
 | `tint` | `#D7EAFF` | Information panels, pressed cards |
 | `surface` | `#FFFFFF` | Sheet, cards, inputs |
