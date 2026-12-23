@@ -1,1 +1,1 @@
-export { TripsScreen as default } from '@/screens/TripsScreen';
+export { RestoreScreen as default } from '@/screens/RestoreScreen';

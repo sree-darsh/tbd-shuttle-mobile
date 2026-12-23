@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import { useLoad } from '@/hooks/useLoad';
 import { useApi, type Booking, type Trip } from '@/lib/api';
 import { formatDay, formatTime } from '@/lib/dates';
 import { formatSeats } from '@/lib/seats';
+import { returnToTrips } from '@/lib/selection';
 import { getTripStatus } from '@/lib/tripStatus';
 import { colors, radii, spacing } from '@/theme';
 
@@ -115,7 +116,7 @@ function Confirmation({ booking }: { booking: Booking }) {
         </AppText>
         <AppText>Booking ID: {booking.id}</AppText>
       </View>
-      <Button label="Back to trips" onPress={() => router.dismissTo('/')} />
+      <Button label="Back to trips" onPress={returnToTrips} />
     </>
   );
 }

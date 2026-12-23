@@ -1,4 +1,5 @@
 export type Route = {
+  /** Short code that also identifies the route in shared links, so it must not change. */
   id: string;
   origin: string;
   destination: string;

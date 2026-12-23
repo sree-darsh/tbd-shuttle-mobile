@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -9,14 +9,14 @@ import { RouteCard } from '@/components/RouteCard';
 import { Screen } from '@/components/Screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
 import { TripList } from '@/components/TripList';
-import { useLoad } from '@/hooks/useLoad';
-import { SEEDED_DAYS, useApi, type Route } from '@/lib/api';
-import { getUpcomingDays, toDateKey } from '@/lib/dates';
-import { spacing } from '@/theme';
+import { SEEDED_DAYS, type Route } from '@/lib/api';
+import { formatDay, getUpcomingDays, toDateKey } from '@/lib/dates';
+import { useRoutes } from '@/lib/RoutesProvider';
+import { getTripsHref, saveSelection, type Selection } from '@/lib/selection';
+import { colors, radii, spacing } from '@/theme';
 
 export function TripsScreen() {
-  const api = useApi();
-  const { state, reload } = useLoad(useCallback(() => api.getRoutes(), [api]));
+  const { state, reload } = useRoutes();
 
   if (state.status === 'success' && state.data.length > 0) {
     return <TripPicker routes={state.data} />;
@@ -33,10 +33,27 @@ export function TripsScreen() {
 }
 
 function TripPicker({ routes }: { routes: Route[] }) {
-  const [route, setRoute] = useState(routes[0]);
+  const params = useLocalSearchParams<Selection>();
   const [days] = useState(() => getUpcomingDays(new Date(), SEEDED_DAYS));
-  const [day, setDay] = useState(days[0]);
+  const linkedRoute = routes.find((item) => item.id === params.route);
+  const linkedDay = days.find((item) => toDateKey(item) === params.date);
+  const route = linkedRoute ?? routes[0];
+  const day = linkedDay ?? days[0];
   const date = toDateKey(day);
+  const routeList = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      saveSelection({ route: route.id, date });
+    }, [route.id, date])
+  );
+
+  function select(next: Selection) {
+    const selection = { route: route.id, date, ...next };
+    if (selection.route !== route.id || selection.date !== date) {
+      router.push(getTripsHref(selection));
+    }
+  }
 
   return (
     <Screen
@@ -44,6 +61,7 @@ function TripPicker({ routes }: { routes: Route[] }) {
         <>
           <Welcome />
           <ScrollView
+            ref={routeList}
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.routes}
@@ -54,14 +72,29 @@ function TripPicker({ routes }: { routes: Route[] }) {
                 key={item.id}
                 route={item}
                 selected={item.id === route.id}
-                onPress={() => setRoute(item)}
+                onPress={() => select({ route: item.id })}
+                onLayout={(event) => {
+                  // Every selection opens a new screen, so bring its route back into view.
+                  if (item.id === route.id) {
+                    const x = Math.max(0, event.nativeEvent.layout.x - spacing.lg);
+                    routeList.current?.scrollTo({ x, animated: false });
+                  }
+                }}
               />
             ))}
           </ScrollView>
-          <DateField value={day} availableDays={days} onChange={setDay} />
+          <DateField value={day} availableDays={days} onChange={(next) => select({ date: toDateKey(next) })} />
         </>
       }
     >
+      {params.route && !linkedRoute ? (
+        <Notice>
+          This link is for a route we do not run. Showing {route.origin} to {route.destination}.
+        </Notice>
+      ) : null}
+      {params.date && !linkedDay ? (
+        <Notice>There is no booking for the date in this link. Showing {formatDay(day)}.</Notice>
+      ) : null}
       <TripList
         routeId={route.id}
         date={date}
@@ -79,6 +112,15 @@ function TripPicker({ routes }: { routes: Route[] }) {
         }
       />
     </Screen>
+  );
+}
+
+/** Says when a link could not be followed exactly, so nobody books the wrong trip. */
+function Notice({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.notice}>
+      <AppText accessibilityRole="alert">{children}</AppText>
+    </View>
   );
 }
 
@@ -101,6 +143,13 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
+  },
+  notice: {
+    margin: spacing.lg,
+    marginBottom: 0,
+    padding: spacing.lg,
+    borderRadius: radii.card,
+    backgroundColor: colors.tint,
   },
   routes: {
     flexGrow: 0,

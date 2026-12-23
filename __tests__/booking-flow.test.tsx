@@ -1,8 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
+import RootLayout from '@/app/_layout';
 import BookRoute from '@/app/book';
 import BookingsRoute from '@/app/bookings';
-import TripsRoute from '@/app/index';
+import IndexRoute from '@/app/index';
+import TripsRoute from '@/app/trips';
 import { ApiContext, MockShuttleApi, NetworkError, type Trip } from '@/lib/api';
 import { formatDay } from '@/lib/dates';
 
@@ -11,7 +14,7 @@ const NOW = new Date(2026, 0, 15, 12);
 function makeTrip(id: string, hour: number, remainingSeats: number): Trip {
   return {
     id,
-    routeId: 'nilakkal-pamba',
+    routeId: 'LK-PMB',
     departureTime: new Date(2026, 0, 15, hour).toISOString(),
     seatCapacity: 40,
     remainingSeats,
@@ -24,7 +27,13 @@ function makeApi(trips: Trip[]) {
 
 async function renderApp(trips: Trip[], api = makeApi(trips)) {
   await renderRouter(
-    { index: TripsRoute, book: BookRoute, bookings: BookingsRoute },
+    {
+      _layout: RootLayout,
+      index: IndexRoute,
+      trips: TripsRoute,
+      book: BookRoute,
+      bookings: BookingsRoute,
+    },
     {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <ApiContext value={api}>{children}</ApiContext>
@@ -42,8 +51,9 @@ async function fillForm(seats: string) {
 
 const submit = () => fireEvent.press(screen.getByRole('button', { name: 'Book seats' }));
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.useFakeTimers({ now: NOW });
+  await AsyncStorage.clear();
 });
 
 afterEach(() => {
