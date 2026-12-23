@@ -30,3 +30,4 @@ Then scan the QR code with your phone, or press `w` to open the app in a browser
 
 1. [Initial setup](docs/01-initial-setup.md)
 2. [Trip list and booking form](docs/02-trip-list-and-booking.md)
+3. [Design system](docs/03-design-system.md)
