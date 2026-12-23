@@ -20,6 +20,19 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#126FC8",
+          "image": "./assets/splash-bus.png",
+          "imageWidth": 280
+        }
+      ]
+    ],
+    "scheme": "pilgrimshuttle"
   }
 }
