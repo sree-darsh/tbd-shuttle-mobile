@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { formatDay } from '@/lib/dates';
 import { useLanguage } from '@/lib/LanguageProvider';
@@ -39,9 +39,14 @@ export function DateField({ value, availableDays, onChange }: Props) {
         onPress={() => setIsOpen(true)}
         style={styles.field}
       >
-        <AppText variant="bodyStrong">{formatDay(value, language)}</AppText>
+        <View style={styles.value}>
+          <AppText variant="caption" color="textMuted">
+            {t.date}
+          </AppText>
+          <AppText variant="bodyStrong">{formatDay(value, language)}</AppText>
+        </View>
         <AppText variant="label" color="action">
-          {t.changeDate}
+          {t.change}
         </AppText>
       </Pressable>
       <Dialog title={t.chooseDate} visible={isOpen} onClose={close}>
@@ -70,8 +75,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     marginHorizontal: spacing.lg,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.control,
+    paddingVertical: spacing.md,
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
+  },
+  value: {
+    flexShrink: 1,
+    gap: spacing.xs,
   },
 });

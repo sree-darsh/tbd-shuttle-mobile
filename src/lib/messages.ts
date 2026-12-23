@@ -34,7 +34,8 @@ export const en = {
 
   dateLabel: (day: string) => `Date, ${day}`,
   dateHint: 'Opens a calendar',
-  changeDate: 'Change date',
+  date: 'Date',
+  change: 'Change',
   chooseDate: 'Choose a date',
   lastDate: (day: string) => `Seats can be booked up to ${day}.`,
   previousMonth: 'Previous month',
@@ -125,7 +126,8 @@ const ml: Messages = {
 
   dateLabel: (day) => `തീയതി, ${day}`,
   dateHint: 'കലണ്ടർ തുറക്കും',
-  changeDate: 'തീയതി മാറ്റുക',
+  date: 'തീയതി',
+  change: 'മാറ്റുക',
   chooseDate: 'തീയതി തിരഞ്ഞെടുക്കുക',
   lastDate: (day) => `സീറ്റ് ബുക്ക് ചെയ്യാവുന്ന അവസാന തീയതി: ${day}.`,
   previousMonth: 'കഴിഞ്ഞ മാസം',
