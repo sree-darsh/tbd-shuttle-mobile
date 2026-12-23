@@ -13,6 +13,9 @@ const TITLE_SIZE = 20;
 // iOS does not scale it at all.
 const MAX_TITLE_SCALE = 1.2;
 
+// The first hides the arrow on phones, the second in browsers.
+const noBackArrow = { headerBackVisible: false, headerLeft: () => null };
+
 export default function RootLayout() {
   return (
     <LanguageProvider>
@@ -49,12 +52,14 @@ function Screens() {
         // One screen per selection, so back returns to the previous one. Without this, a link
         // opened while trips are showing would replace the selection instead of adding to it.
         dangerouslySingular={(_, { route, date }) => `trips/${route}/${date}`}
-        options={{ title: t.appTitle, animation: 'none' }}
+        // Picking a route feels like a filter, not a new page, so there is no back arrow. The
+        // phone's own back button or gesture still returns to the previous selection.
+        options={{ title: t.appTitle, animation: 'none', ...noBackArrow }}
       />
       <Stack.Screen
         name="bookings"
         // Switches in place like a tab, because the menu is on both screens.
-        options={{ title: t.appTitle, animation: 'none', headerBackVisible: false }}
+        options={{ title: t.appTitle, animation: 'none', ...noBackArrow }}
       />
       <Stack.Screen
         name="book"
