@@ -35,3 +35,4 @@ Then scan the QR code with your phone, or press `w` to open the app in a browser
 5. [Deep links and state restoration](docs/05-deep-links-and-state-restoration.md)
 6. [Safe submit](docs/06-safe-submit.md)
 7. [Cancellation and Indian time](docs/07-cancellation-and-indian-time.md)
+8. [Accessibility and Malayalam](docs/08-accessibility-and-malayalam.md)

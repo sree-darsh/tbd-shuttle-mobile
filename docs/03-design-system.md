@@ -29,21 +29,25 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 
 - `spacing`: 4, 8, 12, 16, 24 and 48
 - `radii`: 12 for buttons, and inputs, 16 for cards, 28 for the sheet
-- `touchTarget`: 48, the minimum height of buttons and inputs
+- `touchTarget`: 48, the minimum width and height of anything that can be tapped
+- `dialogLayout`: the margin, padding and maximum width of dialogs
 - `typography`: `display`, `title`, `body`, `bodyStrong`, `label` and `caption`, in the phone's own font
 
 ## Components
 
 | Component | Use |
 | --- | --- |
-| `Screen` | Page layout: optional blue hero with a white sheet below |
+| `Screen` | Page layout: optional blue hero with a white sheet below, scrolling together |
 | `AppText` | All text, with a `variant` and a `color` from the theme |
+| `AlertText` | A message that screen readers read as soon as it appears |
 | `Button` | Main action, with disabled and busy states, and a `danger` variant for cancelling |
 | `Dialog` | Panel over a dimmed page |
-| `Menu` | Switches between the main screens, at the top of the hero |
+| `Menu` | Switches between the main screens and languages, at the top of the hero |
+| `LanguageSwitch` | English or Malayalam, part of `Menu` |
 | `BookingCard` | One booking with its route, departure, seats and status, and a way to cancel it |
 | `DateField` | The chosen day, with a calendar to change it |
 | `Calendar` | Month grid where only the available days can be picked |
+| `DayList` | The available days as rows, when the calendar does not fit |
 | `RouteStops` | Origin and destination joined by a line |
 | `RouteCard` | A route that can be selected |
 | `TripCard` | Departure time, seats left and booking status |
