@@ -1,11 +1,17 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Platform, useWindowDimensions } from 'react-native';
 
 import { SplashOverlay } from '@/components/SplashOverlay';
 import { CancellationsProvider } from '@/lib/CancellationsProvider';
 import { LanguageProvider, useLanguage } from '@/lib/LanguageProvider';
 import { RoutesProvider } from '@/lib/RoutesProvider';
 import { colors } from '@/theme';
+
+const TITLE_SIZE = 20;
+// Android scales the header title but not the header, so a larger title would be cut off.
+// iOS does not scale it at all.
+const MAX_TITLE_SCALE = 1.2;
 
 export default function RootLayout() {
   return (
@@ -23,11 +29,14 @@ export default function RootLayout() {
 
 function Screens() {
   const { t } = useLanguage();
+  const { fontScale } = useWindowDimensions();
+  const titleSize = Math.floor(TITLE_SIZE * Math.min(1, MAX_TITLE_SCALE / fontScale));
   return (
     <Stack
       screenOptions={{
         headerTintColor: colors.onPrimary,
         headerStyle: { backgroundColor: colors.primary },
+        headerTitleStyle: Platform.OS === 'android' ? { fontSize: titleSize } : undefined,
         headerShadowVisible: false,
         // iOS 26+ defaults to a transparent header, which draws over the top of the screen.
         headerTransparent: false,

@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Keyboard, StyleSheet, View } from 'react-native';
 
 import { BookingCard } from '@/components/BookingCard';
 import { Button } from '@/components/Button';
@@ -18,7 +17,6 @@ type Search = { phone: string };
 
 export function BookingsScreen() {
   const { t } = useLanguage();
-  const insets = useSafeAreaInsets();
   const [input, setInput] = useState('');
   const [showError, setShowError] = useState(false);
   const [search, setSearch] = useState<Search | null>(null);
@@ -34,10 +32,7 @@ export function BookingsScreen() {
 
   return (
     <Screen hero={<Menu current="bookings" />}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.lg }]}
-      >
+      <View style={styles.content}>
         <FormField
           label={t.phoneUsedToBook}
           autoComplete="tel"
@@ -49,7 +44,7 @@ export function BookingsScreen() {
         />
         <Button label={t.showBookings} onPress={handleSearch} />
         {search ? <BookingResults search={search} /> : null}
-      </ScrollView>
+      </View>
     </Screen>
   );
 }

@@ -40,6 +40,7 @@ export function RouteStops({ origin, destination, inverted = false }: Props) {
 
 const styles = StyleSheet.create({
   row: {
+    flexShrink: 1,
     flexDirection: 'row',
     gap: spacing.md,
   },
@@ -62,6 +63,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.onPrimaryBorder,
   },
   names: {
+    flexShrink: 1,
     gap: spacing.md,
   },
 });

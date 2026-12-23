@@ -10,9 +10,19 @@ import {
   toDateKey,
 } from '@/lib/dates';
 import { useLanguage } from '@/lib/LanguageProvider';
-import { colors, radii, touchTarget } from '@/theme';
+import { colors, dialogLayout, radii, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
+
+const COLUMNS = 7;
+// Width of the widest column heading, "Wed", at the normal text size.
+const HEADING_WIDTH = 28;
+
+/** Whether days in a dialog are wide enough to tap and to show their text. */
+export function calendarFits(windowWidth: number, fontScale: number): boolean {
+  const width = Math.min(dialogLayout.maxWidth, windowWidth - 2 * dialogLayout.margin);
+  return width / COLUMNS >= Math.max(touchTarget, HEADING_WIDTH * fontScale);
+}
 
 type Props = {
   selected: Date;
@@ -21,6 +31,7 @@ type Props = {
   onSelect: (day: Date) => void;
 };
 
+/** A month grid. Made for `Dialog`: it reaches the dialog's edges to give each day more room. */
 export function Calendar({ selected, availableDays, onSelect }: Props) {
   const { language, t } = useLanguage();
   const [month, setMonth] = useState(() => getMonthStart(selected));
@@ -29,7 +40,7 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
   const lastMonth = getMonthStart(availableDays[availableDays.length - 1]);
 
   return (
-    <View>
+    <View style={styles.calendar}>
       <View style={styles.header}>
         <MonthButton
           label={t.previousMonth}
@@ -37,7 +48,12 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
           disabled={month <= firstMonth}
           onPress={() => setMonth(getMonthStart(month, -1))}
         />
-        <AppText accessibilityRole="header" variant="bodyStrong">
+        <AppText
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          variant="bodyStrong"
+          style={styles.month}
+        >
           {formatMonth(month, language)}
         </AppText>
         <MonthButton
@@ -47,10 +63,15 @@ export function Calendar({ selected, availableDays, onSelect }: Props) {
           onPress={() => setMonth(getMonthStart(month, 1))}
         />
       </View>
-      <View style={styles.week}>
+      {/* Hidden from screen readers, because every day already says its weekday. */}
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.week}
+      >
         {t.weekdays.map((weekday) => (
           <View key={weekday} style={styles.cell}>
-            <AppText variant="caption" color="textMuted">
+            <AppText variant="caption" color="textMuted" style={styles.weekday}>
               {weekday}
             </AppText>
           </View>
@@ -117,46 +138,64 @@ function DayButton({ day, selected, disabled, onPress }: DayButtonProps) {
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[
-        styles.cell,
-        !disabled && styles.available,
-        selected && styles.selected,
-        disabled && styles.unavailable,
-      ]}
+      style={styles.cell}
     >
-      <AppText
-        variant={disabled ? 'body' : 'bodyStrong'}
-        color={selected ? 'onPrimary' : disabled ? 'textMuted' : 'primary'}
+      <View
+        style={[
+          styles.day,
+          !disabled && styles.available,
+          selected && styles.selected,
+          disabled && styles.unavailable,
+        ]}
       >
-        {getDayOfMonth(day)}
-      </AppText>
+        <AppText
+          variant={disabled ? 'body' : 'bodyStrong'}
+          color={selected ? 'onPrimary' : disabled ? 'textMuted' : 'primary'}
+        >
+          {getDayOfMonth(day)}
+        </AppText>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  calendar: {
+    marginHorizontal: -dialogLayout.padding,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   monthButton: {
-    width: touchTarget,
-    height: touchTarget,
+    minWidth: touchTarget,
+    minHeight: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  month: {
+    flexShrink: 1,
+    textAlign: 'center',
   },
   week: {
     flexDirection: 'row',
-    gap: 2,
-    marginBottom: 2,
   },
   cell: {
     flex: 1,
-    height: 44,
+    minHeight: touchTarget,
+    justifyContent: 'center',
+  },
+  day: {
+    flex: 1,
+    // Separates the days without making the area to tap smaller.
+    margin: 1,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.control,
+  },
+  weekday: {
+    textAlign: 'center',
   },
   available: {
     backgroundColor: colors.tint,

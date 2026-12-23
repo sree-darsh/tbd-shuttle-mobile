@@ -56,6 +56,8 @@ export function TripCard({ trip, onPress }: Props) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     alignItems: 'center',
     padding: spacing.lg,
     borderWidth: 1,
@@ -76,10 +78,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tint,
   },
   details: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     gap: spacing.xs,
   },
   status: {
+    flexShrink: 1,
     paddingVertical: spacing.sm,
   },
   statusAvailable: {

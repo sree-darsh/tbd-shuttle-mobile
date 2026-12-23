@@ -44,7 +44,11 @@ function MenuItem({ label, selected, onPress }: MenuItemProps) {
       onPress={selected ? undefined : onPress}
       style={[styles.item, selected && styles.selected]}
     >
-      <AppText variant="label" color={selected ? 'primary' : 'onPrimary'}>
+      <AppText
+        variant="label"
+        color={selected ? 'primary' : 'onPrimary'}
+        style={styles.label}
+      >
         {label}
       </AppText>
     </Pressable>
@@ -54,6 +58,7 @@ function MenuItem({ label, selected, onPress }: MenuItemProps) {
 const styles = StyleSheet.create({
   menu: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     marginHorizontal: spacing.lg,
     marginBottom: spacing.lg,
     borderWidth: 1,
@@ -62,10 +67,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   item: {
-    flex: 1,
+    // Side by side, or one above the other when a label needs more than half the width.
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: '50%',
     minHeight: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
+  },
+  label: {
+    maxWidth: '100%',
+    textAlign: 'center',
   },
   selected: {
     backgroundColor: colors.surface,
