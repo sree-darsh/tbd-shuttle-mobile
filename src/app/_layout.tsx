@@ -9,6 +9,9 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerTintColor: colors.primary,
+          headerStyle: { backgroundColor: colors.background },
+          // iOS 26+ defaults to a transparent header, which draws over the top of the screen.
+          headerTransparent: false,
           contentStyle: { backgroundColor: colors.background },
         }}
       >
