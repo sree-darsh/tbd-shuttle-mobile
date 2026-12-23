@@ -4,10 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import type { BookingDetails } from '@/lib/api';
 import { useCancellation } from '@/lib/CancellationsProvider';
 import { formatDay, formatTime } from '@/lib/dates';
-import { formatSeats } from '@/lib/seats';
-import { DEPARTED_CANCEL_REASON, hasDeparted } from '@/lib/tripStatus';
+import { useLanguage } from '@/lib/LanguageProvider';
+import { hasDeparted } from '@/lib/tripStatus';
 import { colors, radii, spacing } from '@/theme';
 
+import { AlertText } from './AlertText';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
@@ -15,13 +16,15 @@ import { RouteStops } from './RouteStops';
 
 type Status = 'confirmed' | 'cancelled' | 'departed';
 
-const statusLabels = { confirmed: 'Confirmed', cancelled: 'Cancelled', departed: 'Departed' };
 const statusColors = { confirmed: 'primary', cancelled: 'textMuted', departed: 'departed' } as const;
 
 export function BookingCard({ booking }: { booking: BookingDetails }) {
+  const { language, t } = useLanguage();
   const { isCancelled, error, cancel } = useCancellation(booking);
   const [isConfirming, setIsConfirming] = useState(false);
   const departure = new Date(booking.trip.departureTime);
+  const day = formatDay(departure, language);
+  const time = formatTime(departure, language);
   const status: Status = isCancelled
     ? 'cancelled'
     : hasDeparted(booking.trip)
@@ -41,53 +44,56 @@ export function BookingCard({ booking }: { booking: BookingDetails }) {
         <RouteStops origin={booking.route.origin} destination={booking.route.destination} />
         <View style={styles.departure}>
           <AppText variant="display" color={isCancelled ? 'textMuted' : 'text'}>
-            {formatTime(departure)}
+            {time}
           </AppText>
           <AppText variant="caption" color="textMuted">
-            {formatDay(departure)}
+            {day}
           </AppText>
         </View>
       </View>
       <View style={styles.row}>
         <AppText variant="bodyStrong" style={styles.pilgrim}>
-          {formatSeats(booking.seats)} for {booking.name}
+          {t.seatsFor(booking.seats, booking.name)}
         </AppText>
         <AppText accessibilityLiveRegion="polite" variant="label" color={statusColors[status]}>
-          {statusLabels[status]}
+          {t.bookingStatus[status]}
         </AppText>
       </View>
       <AppText variant="caption" color="textMuted">
-        Booking ID: {booking.id}
+        {t.bookingId(booking.id)}
       </AppText>
       {error && status === 'confirmed' ? (
-        <AppText accessibilityRole="alert" color="error">
-          {error}
-        </AppText>
+        <AlertText color="error">{error}</AlertText>
       ) : null}
-      {status === 'departed' ? <AppText variant="caption">{DEPARTED_CANCEL_REASON}</AppText> : null}
+      {status === 'departed' ? (
+        <AppText variant="caption">{t.rejections.bookingDeparted}</AppText>
+      ) : null}
       {status === 'confirmed' ? (
         <>
           <Button
             variant="danger"
-            label="Cancel booking"
-            accessibilityLabel={`Cancel booking ${booking.id}`}
+            label={t.cancelBooking}
+            accessibilityLabel={t.cancelBookingWithId(booking.id)}
             onPress={() => setIsConfirming(true)}
           />
-          <Dialog title="Cancel this booking?" visible={isConfirming} onClose={close}>
+          <Dialog title={t.cancelQuestion} visible={isConfirming} onClose={close}>
             <AppText>
-              {formatSeats(booking.seats)} from {booking.route.origin} to{' '}
-              {booking.route.destination} on {formatDay(departure)} at {formatTime(departure)}. You
-              cannot undo this.
+              {t.cancelDetails(
+                booking.seats,
+                t.routeName(t.place(booking.route.origin), t.place(booking.route.destination)),
+                day,
+                time
+              )}
             </AppText>
             <Button
               variant="danger"
-              label="Yes, cancel it"
+              label={t.confirmCancel}
               onPress={() => {
                 close();
                 void cancel();
               }}
             />
-            <Button label="Keep booking" onPress={close} />
+            <Button label={t.keepBooking} onPress={close} />
           </Dialog>
         </>
       ) : null}
@@ -113,6 +119,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
@@ -121,6 +128,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   departure: {
+    flexShrink: 1,
     alignItems: 'flex-end',
   },
 });

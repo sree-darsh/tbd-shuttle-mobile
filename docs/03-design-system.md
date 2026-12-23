@@ -4,14 +4,14 @@ Every screen takes its colours, spacing and text styles from `src/theme/`. Scree
 
 ## Colours
 
-The palette comes from the bus app reference design: blue hero, white sheet, bright blue buttons and a green destination marker.
+The palette comes from the bus app reference design: blue hero, white sheet, blue buttons and a green destination marker.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `primary` | `#126FC8` | Header, hero area, origin marker, selected text |
-| `onPrimary` | `#FFFFFF` | Text on `primary` and `action` |
+| `heroStart`, `heroEnd` | `#143A6B`, `#2470C6` | The hero's gradient, top to bottom. The header is `heroStart` |
+| `primary` | `#1D66B8` | Buttons, links, origin marker, selected states, splash screen |
+| `onPrimary` | `#FFFFFF` | Text on `primary` and the hero |
 | `onPrimaryBorder` | White at 50% | Outlines on the hero |
-| `action` | `#1F54FB` | Buttons |
 | `tint` | `#D7EAFF` | Information panels, pressed cards |
 | `surface` | `#FFFFFF` | Sheet, cards, inputs |
 | `border` | `#CDD5DF` | Card and input outlines |
@@ -23,27 +23,32 @@ The palette comes from the bus app reference design: blue hero, white sheet, bri
 | `departed`, `departedSoft` | `#92400E`, `#FEF3C7` | Departed trips: amber text and outline on light amber |
 | `cancelledSoft` | `#F3F4F6` | Behind cancelled bookings |
 
-The reference fades its blues to lighter shades. White text on those is hard to read, so the app uses the deeper blues, which give at least 5:1 contrast with white.
+The reference fades its blues to lighter shades. White text on those is hard to read, so the app uses the deeper blues, which give at least 4.9:1 contrast with white.
 
 ## Layout and type
 
 - `spacing`: 4, 8, 12, 16, 24 and 48
 - `radii`: 12 for buttons, and inputs, 16 for cards, 28 for the sheet
-- `touchTarget`: 48, the minimum height of buttons and inputs
-- `typography`: `display`, `title`, `body`, `bodyStrong`, `label` and `caption`, in the phone's own font
+- `touchTarget`: 48, the minimum width and height of anything that can be tapped
+- `dialogLayout`: the margin, padding and maximum width of dialogs
+- `typography`: `hero`, `display`, `title`, `body`, `bodyStrong`, `label` and `caption`, in the phone's own font
 
 ## Components
 
 | Component | Use |
 | --- | --- |
-| `Screen` | Page layout: optional blue hero with a white sheet below |
+| `Screen` | Page layout: optional blue hero with a white sheet below, scrolling together over an optional fixed `footer` |
 | `AppText` | All text, with a `variant` and a `color` from the theme |
+| `AlertText` | A message that screen readers read as soon as it appears |
 | `Button` | Main action, with disabled and busy states, and a `danger` variant for cancelling |
 | `Dialog` | Panel over a dimmed page |
-| `Menu` | Switches between the main screens, at the top of the hero |
+| `TabBar` | Switches between the main screens, at the bottom, with icons from `expo-symbols` |
+| `LanguageSwitch` | Toggle between English and Malayalam, beside the welcome text on the trips screen |
+| `Icon` | A symbol from `expo-symbols` in a theme colour |
 | `BookingCard` | One booking with its route, departure, seats and status, and a way to cancel it |
 | `DateField` | The chosen day, with a calendar to change it |
 | `Calendar` | Month grid where only the available days can be picked |
+| `DayList` | The available days as rows, when the calendar does not fit |
 | `RouteStops` | Origin and destination joined by a line |
 | `RouteCard` | A route that can be selected |
 | `TripCard` | Departure time, seats left and booking status |

@@ -1,10 +1,12 @@
 export const colors = {
-  /** Hero areas and selected states. */
-  primary: '#126FC8',
+  /** The header, and the top of the hero's gradient. Dark, so the title stands out. */
+  heroStart: '#143A6B',
+  /** The bottom of the hero's gradient. The lightest blue that white text is readable on. */
+  heroEnd: '#2470C6',
+  /** Buttons, links and selected states. Between the two hero blues, so they match it. */
+  primary: '#1D66B8',
   onPrimary: '#FFFFFF',
   onPrimaryBorder: 'rgba(255, 255, 255, 0.5)',
-  /** Buttons only, so the thing to tap always stands out. */
-  action: '#1F54FB',
   /** Light blue panels on a white surface. */
   tint: '#D7EAFF',
   surface: '#FFFFFF',

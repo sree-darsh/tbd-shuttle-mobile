@@ -2,12 +2,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Trip } from '@/lib/api';
 import { formatTime } from '@/lib/dates';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { getTripStatus } from '@/lib/tripStatus';
 import { colors, radii, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 
-const statusLabels = { available: 'Book', full: 'Full', departed: 'Departed' } as const;
 const statusColors = { available: 'onPrimary', full: 'full', departed: 'departed' } as const;
 
 type Props = {
@@ -16,15 +16,16 @@ type Props = {
 };
 
 export function TripCard({ trip, onPress }: Props) {
+  const { language, t } = useLanguage();
   const status = getTripStatus(trip);
   const isAvailable = status === 'available';
-  const time = formatTime(new Date(trip.departureTime));
-  const seats = `${trip.remainingSeats} of ${trip.seatCapacity} seats left`;
+  const time = formatTime(new Date(trip.departureTime), language);
+  const seats = t.seatsLeftOf(trip.remainingSeats, trip.seatCapacity);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${time}, ${seats}, ${statusLabels[status]}`}
+      accessibilityLabel={`${time}, ${seats}, ${t.tripStatus[status]}`}
       accessibilityState={{ disabled: !isAvailable }}
       disabled={!isAvailable}
       onPress={onPress}
@@ -45,7 +46,7 @@ export function TripCard({ trip, onPress }: Props) {
       </View>
       <View style={[styles.status, isAvailable && styles.statusAvailable]}>
         <AppText variant="label" color={statusColors[status]}>
-          {statusLabels[status]}
+          {t.tripStatus[status]}
         </AppText>
       </View>
     </Pressable>
@@ -55,6 +56,8 @@ export function TripCard({ trip, onPress }: Props) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     alignItems: 'center',
     padding: spacing.lg,
     borderWidth: 1,
@@ -71,19 +74,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.departedSoft,
   },
   cardPressed: {
-    borderColor: colors.action,
+    borderColor: colors.primary,
     backgroundColor: colors.tint,
   },
   details: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     gap: spacing.xs,
   },
   status: {
+    flexShrink: 1,
     paddingVertical: spacing.sm,
   },
   statusAvailable: {
     paddingHorizontal: spacing.xl,
     borderRadius: radii.control,
-    backgroundColor: colors.action,
+    backgroundColor: colors.primary,
   },
 });

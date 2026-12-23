@@ -69,7 +69,7 @@ const routeCard = (name: string) => screen.getByRole('button', { name });
 async function expectSelection(route: string, day: number, seatCount: number) {
   expect(await screen.findByText(seats(seatCount))).toBeOnTheScreen();
   expect(routeCard(route)).toBeSelected();
-  const date = formatDay(istDate(2026, 11, day));
+  const date = formatDay(istDate(2026, 11, day), 'en');
   expect(screen.getByRole('button', { name: `Date, ${date}` })).toBeOnTheScreen();
 }
 
@@ -113,7 +113,7 @@ it('goes back through earlier selections', async () => {
   await fireEvent.press(routeCard('Pamba to Nilakkal'));
   await expectSelection('Pamba to Nilakkal', 23, 22);
   await fireEvent.press(screen.getByRole('button', { name: /^Date,/ }));
-  await fireEvent.press(routeCard(formatDay(istDate(2026, 11, 27))));
+  await fireEvent.press(routeCard(formatDay(istDate(2026, 11, 27), 'en')));
   await expectSelection('Pamba to Nilakkal', 27, 33);
 
   await testRouter.back();

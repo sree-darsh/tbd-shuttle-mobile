@@ -1,7 +1,10 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { getErrorMessage } from '@/lib/errorMessage';
+import { useLanguage } from '@/lib/LanguageProvider';
 import { colors, spacing } from '@/theme';
 
+import { AlertText } from './AlertText';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
@@ -32,18 +35,15 @@ type ErrorViewProps = {
 };
 
 export function ErrorView({ error, onRetry }: ErrorViewProps) {
+  const { t } = useLanguage();
   return (
     <View style={styles.container}>
-      <AppText accessibilityRole="alert" color="textMuted" style={styles.message}>
-        {getErrorMessage(error)}
-      </AppText>
-      <Button label="Try again" onPress={onRetry} />
+      <AlertText color="textMuted" style={styles.message}>
+        {getErrorMessage(error, t)}
+      </AlertText>
+      <Button label={t.tryAgain} onPress={onRetry} />
     </View>
   );
-}
-
-export function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
 
 const styles = StyleSheet.create({
@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
   },
   message: {
+    maxWidth: '100%',
     textAlign: 'center',
   },
 });

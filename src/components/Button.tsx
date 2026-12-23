@@ -36,7 +36,11 @@ export function Button({
         (pressed || isDisabled) && styles.dimmed,
       ]}
     >
-      <AppText variant="bodyStrong" color={variant === 'danger' ? 'error' : 'onPrimary'}>
+      <AppText
+        variant="bodyStrong"
+        color={variant === 'danger' ? 'error' : 'onPrimary'}
+        style={styles.label}
+      >
         {label}
       </AppText>
     </Pressable>
@@ -49,8 +53,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
     borderRadius: radii.control,
-    backgroundColor: colors.action,
+    backgroundColor: colors.primary,
+  },
+  label: {
+    maxWidth: '100%',
+    textAlign: 'center',
   },
   danger: {
     borderWidth: 1,

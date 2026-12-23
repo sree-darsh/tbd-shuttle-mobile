@@ -25,7 +25,7 @@ tobshuttle://trips?route=LK-PMB&date=2026-12-27
 | `/trips` | `src/app/trips.tsx` | Shows the trips for the `route` and `date` in its URL |
 
 - **The URL is the selection.** Picking a route or date opens `/trips` with new parameters, so links and taps work the same way.
-- **Back:** each selection is its own screen, so the Android back button, the iOS back gesture and the header arrow return to the previous one. This also works for a link opened while the app is running. Picking an earlier selection again moves it to the top of the history instead of adding it twice.
+- **Back:** each selection is its own screen, so the Android back button and the iOS back gesture return to the previous one. The header has no back arrow here, because picking a route feels like a filter, not a new page. This also works for a link opened while the app is running. Picking an earlier selection again moves it to the top of the history instead of adding it twice.
 - **Restoring:** the selection on screen is saved with AsyncStorage. A saved date that has passed is dropped, but the route is kept. A deep link takes priority over the saved selection.
 - **Late responses:** `useLoad` ties each result to the request that produced it. An older response that arrives late is ignored, and old trips are gone from the first render of a new selection.
 - `RoutesProvider` loads the routes once, so changing the selection does not load them again.

@@ -1,6 +1,5 @@
 import { toDateKey } from '@/lib/dates';
-import { formatSeats } from '@/lib/seats';
-import { DEPARTED_CANCEL_REASON, hasDeparted } from '@/lib/tripStatus';
+import { hasDeparted } from '@/lib/tripStatus';
 
 import { BookingRejectedError, NetworkError } from './errors';
 import { createSeedTrips, seedRoutes } from './seed';
@@ -88,19 +87,19 @@ export class MockShuttleApi implements ShuttleApi {
 
     const trip = this.trips.find(({ id }) => id === request.tripId);
     if (!trip) {
-      throw new BookingRejectedError('This trip no longer exists.');
+      throw new BookingRejectedError('tripMissing');
     }
     if (hasDeparted(trip)) {
-      throw new BookingRejectedError('This trip has already departed.');
+      throw new BookingRejectedError('tripDeparted');
     }
     if (trip.remainingSeats === 0) {
-      throw new BookingRejectedError('This trip is full.');
+      throw new BookingRejectedError('tripFull');
     }
     if (!Number.isInteger(request.seats) || request.seats < 1) {
-      throw new BookingRejectedError('Book at least 1 seat.');
+      throw new BookingRejectedError('noSeats');
     }
     if (request.seats > trip.remainingSeats) {
-      throw new BookingRejectedError(`Only ${formatSeats(trip.remainingSeats)} left on this trip.`);
+      throw new BookingRejectedError('notEnoughSeats', trip.remainingSeats);
     }
 
     const booking: Booking = {
@@ -117,11 +116,11 @@ export class MockShuttleApi implements ShuttleApi {
     const booking = this.bookings.find(({ id }) => id === bookingId);
     const trip = this.trips.find(({ id }) => id === booking?.tripId);
     if (!booking || !trip) {
-      throw new BookingRejectedError('This booking no longer exists.');
+      throw new BookingRejectedError('bookingMissing');
     }
     if (booking.status === 'confirmed') {
       if (hasDeparted(trip)) {
-        throw new BookingRejectedError(DEPARTED_CANCEL_REASON);
+        throw new BookingRejectedError('bookingDeparted');
       }
       booking.status = 'cancelled';
       trip.remainingSeats += booking.seats;

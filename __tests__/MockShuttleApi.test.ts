@@ -130,11 +130,13 @@ describe('createBooking', () => {
   });
 
   it.each([
-    ['full', makeTrip({ remainingSeats: 0 }), 1, /full/],
-    ['departed', makeTrip({ departureTime: new Date(0).toISOString() }), 1, /departed/],
-    ['short of seats', makeTrip(), 11, /Only 10 seats/],
-  ])('rejects a trip that is %s', async (_, trip, seats, message) => {
-    await expect(makeApi(trip).createBooking({ ...request, seats })).rejects.toThrow(message);
+    ['full', makeTrip({ remainingSeats: 0 }), 1, 'tripFull'],
+    ['departed', makeTrip({ departureTime: new Date(0).toISOString() }), 1, 'tripDeparted'],
+    ['short of seats', makeTrip(), 11, 'notEnoughSeats'],
+  ])('rejects a trip that is %s', async (_, trip, seats, reason) => {
+    await expect(makeApi(trip).createBooking({ ...request, seats })).rejects.toMatchObject({
+      reason,
+    });
   });
 });
 
@@ -180,6 +182,6 @@ describe('cancelBooking', () => {
     const api = makeApi(trip);
     const { id } = await api.createBooking(request);
     jest.spyOn(Date, 'now').mockReturnValue(Date.parse(trip.departureTime));
-    await expect(api.cancelBooking(id)).rejects.toThrow(/already departed/);
+    await expect(api.cancelBooking(id)).rejects.toMatchObject({ reason: 'bookingDeparted' });
   });
 });

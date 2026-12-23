@@ -97,7 +97,7 @@ it('shows the trips for the day picked in the calendar', async () => {
 
   await fireEvent.press(screen.getByRole('button', { name: /^Date,/ }));
   const day = (date: number) =>
-    screen.getByRole('button', { name: formatDay(istDate(2026, 0, date)) });
+    screen.getByRole('button', { name: formatDay(istDate(2026, 0, date), 'en') });
   expect(day(14)).toBeDisabled();
   expect(day(22)).toBeDisabled();
   await fireEvent.press(day(16));
@@ -134,7 +134,7 @@ it('shows a new booking under My bookings', async () => {
   await search();
   expect(screen.getByText('Enter a valid 10-digit mobile number.')).toBeOnTheScreen();
 
-  await fireEvent.changeText(screen.getByLabelText('Phone number used to book'), '9000000000');
+  await fireEvent.changeText(screen.getByLabelText(/^Phone number used to book/), '9000000000');
   await search();
   expect(await screen.findByText('No bookings found for this number.')).toBeOnTheScreen();
 

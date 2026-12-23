@@ -1,10 +1,8 @@
 import type { BookingRequest } from '@/lib/api';
-import { formatSeats } from '@/lib/seats';
+import type { Messages } from '@/lib/messages';
 
 export type BookingFormValues = Record<'name' | 'phone' | 'seats', string>;
 export type BookingFormErrors = Partial<BookingFormValues>;
-
-export const PHONE_ERROR = 'Enter a valid 10-digit mobile number.';
 
 /** Reduces an Indian mobile number to its 10 digits, or returns null if it is not one. */
 export function normalizePhone(input: string): string | null {
@@ -14,21 +12,22 @@ export function normalizePhone(input: string): string | null {
 
 export function validateBookingForm(
   values: BookingFormValues,
-  remainingSeats: number
+  remainingSeats: number,
+  t: Messages
 ): BookingFormErrors {
   const errors: BookingFormErrors = {};
   const seats = values.seats.trim();
 
   if (!values.name.trim()) {
-    errors.name = 'Enter the pilgrim’s name.';
+    errors.name = t.nameError;
   }
   if (!normalizePhone(values.phone)) {
-    errors.phone = PHONE_ERROR;
+    errors.phone = t.phoneError;
   }
   if (!/^\d+$/.test(seats) || Number(seats) < 1) {
-    errors.seats = 'Enter how many seats you need, 1 or more.';
+    errors.seats = t.seatCountError;
   } else if (Number(seats) > remainingSeats) {
-    errors.seats = `Only ${formatSeats(remainingSeats)} left on this trip.`;
+    errors.seats = t.notEnoughSeats(remainingSeats);
   }
   return errors;
 }

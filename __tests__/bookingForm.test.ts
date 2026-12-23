@@ -1,9 +1,10 @@
 import { normalizePhone, validateBookingForm } from '@/lib/bookingForm';
+import { en } from '@/lib/messages';
 
 const valid = { name: 'Anand', phone: '9876543210', seats: '3' };
 
 it('accepts a complete form, up to the last remaining seat', () => {
-  expect(validateBookingForm(valid, 3)).toEqual({});
+  expect(validateBookingForm(valid, 3, en)).toEqual({});
 });
 
 it.each([
@@ -15,7 +16,7 @@ it.each([
   ['seats', '-1'],
   ['seats', '11'],
 ])('rejects %s "%s"', (field, value) => {
-  expect(Object.keys(validateBookingForm({ ...valid, [field]: value }, 10))).toEqual([field]);
+  expect(Object.keys(validateBookingForm({ ...valid, [field]: value }, 10, en))).toEqual([field]);
 });
 
 it.each(['9876543210', '+91 98765 43210', '098765-43210'])('reads %s as one number', (phone) => {

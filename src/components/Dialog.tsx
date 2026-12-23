@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radii, spacing } from '@/theme';
+import { colors, dialogLayout, radii, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -14,19 +15,30 @@ type Props = {
 
 /** A panel over a dimmed page. Tapping outside it or pressing back closes it. */
 export function Dialog({ title, visible, onClose, children }: Props) {
+  const insets = useSafeAreaInsets();
   return (
     <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <View
+        style={[
+          styles.overlay,
+          {
+            paddingTop: insets.top + dialogLayout.margin,
+            paddingBottom: insets.bottom + dialogLayout.margin,
+          },
+        ]}
+      >
         <Pressable
           accessible={false}
           onPress={onClose}
           style={[StyleSheet.absoluteFill, styles.backdrop]}
         />
         <View accessibilityViewIsModal style={styles.dialog}>
-          <AppText accessibilityRole="header" variant="title">
-            {title}
-          </AppText>
-          {children}
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+            <AppText accessibilityRole="header" variant="title">
+              {title}
+            </AppText>
+            {children}
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -38,17 +50,24 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.lg,
+    paddingHorizontal: dialogLayout.margin,
   },
   backdrop: {
     backgroundColor: colors.backdrop,
   },
   dialog: {
     width: '100%',
-    maxWidth: 400,
-    gap: spacing.sm,
-    padding: spacing.lg,
+    maxWidth: dialogLayout.maxWidth,
+    maxHeight: '100%',
+    overflow: 'hidden',
     borderRadius: radii.card,
     backgroundColor: colors.surface,
+  },
+  scroll: {
+    flexGrow: 0,
+  },
+  content: {
+    gap: spacing.sm,
+    padding: dialogLayout.padding,
   },
 });
