@@ -1,6 +1,7 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import BookRoute from '@/app/book';
+import BookingsRoute from '@/app/bookings';
 import TripsRoute from '@/app/index';
 import { ApiContext, MockShuttleApi, NetworkError, type Trip } from '@/lib/api';
 import { formatDay } from '@/lib/dates';
@@ -23,7 +24,7 @@ function makeApi(trips: Trip[]) {
 
 async function renderApp(trips: Trip[], api = makeApi(trips)) {
   await renderRouter(
-    { index: TripsRoute, book: BookRoute },
+    { index: TripsRoute, book: BookRoute, bookings: BookingsRoute },
     {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <ApiContext value={api}>{children}</ApiContext>
@@ -123,4 +124,26 @@ it('offers a retry when trips fail to load, then shows that the day is empty', a
 
   await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
   expect(await screen.findByText(/No trips on this day/)).toBeOnTheScreen();
+});
+
+it('shows a new booking under My bookings', async () => {
+  await renderApp([makeTrip('open', 15, 10)]);
+  await fireEvent.press(await screen.findByRole('button', { name: /Book$/ }));
+  await fillForm('3');
+  await submit();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Back to trips' }));
+
+  await fireEvent.press(await screen.findByRole('tab', { name: 'My bookings' }));
+  const search = () => fireEvent.press(screen.getByRole('button', { name: 'Show bookings' }));
+  await search();
+  expect(screen.getByText('Enter a valid 10-digit mobile number.')).toBeOnTheScreen();
+
+  await fireEvent.changeText(screen.getByLabelText('Phone number used to book'), '9000000000');
+  await search();
+  expect(await screen.findByText('No bookings found for this number.')).toBeOnTheScreen();
+
+  await fireEvent.changeText(screen.getByLabelText('Phone number used to book'), '+91 98765 43210');
+  await search();
+  expect(await screen.findByText('3 seats for Anand')).toBeOnTheScreen();
+  expect(screen.getByText('Booking ID: BK1001')).toBeOnTheScreen();
 });

@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { DateField } from '@/components/DateField';
+import { Menu } from '@/components/Menu';
 import { RouteCard } from '@/components/RouteCard';
 import { Screen } from '@/components/Screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
@@ -83,12 +84,15 @@ function TripPicker({ routes }: { routes: Route[] }) {
 
 function Welcome() {
   return (
-    <View style={styles.welcome}>
-      <AppText accessibilityRole="header" variant="display" color="onPrimary">
-        Welcome, pilgrim
-      </AppText>
-      <AppText color="onPrimary">Choose your route and day to book a shuttle seat.</AppText>
-    </View>
+    <>
+      <Menu current="trips" />
+      <View style={styles.welcome}>
+        <AppText accessibilityRole="header" variant="display" color="onPrimary">
+          Welcome, pilgrim
+        </AppText>
+        <AppText color="onPrimary">Choose your route and day to book a shuttle seat.</AppText>
+      </View>
+    </>
   );
 }
 
