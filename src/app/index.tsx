@@ -1,1 +1,1 @@
-export { HomeScreen as default } from '@/screens/HomeScreen';
+export { TripsScreen as default } from '@/screens/TripsScreen';
