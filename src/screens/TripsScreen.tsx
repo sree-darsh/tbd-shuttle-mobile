@@ -130,7 +130,7 @@ function Notice({ children }: { children: string }) {
   );
 }
 
-const WELCOME_WIDTH = 200;
+const WELCOME_WIDTH = 230;
 
 function Welcome() {
   const { t } = useLanguage();
@@ -140,7 +140,7 @@ function Welcome() {
       <View style={styles.welcomeRow}>
         <AppText
           accessibilityRole="header"
-          variant="display"
+          variant="hero"
           color="onPrimary"
           // Room for the longest word. With large text the language switch goes below instead.
           style={[styles.welcomeTitle, { flexBasis: WELCOME_WIDTH * fontScale }]}

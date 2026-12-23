@@ -4,14 +4,14 @@ Every screen takes its colours, spacing and text styles from `src/theme/`. Scree
 
 ## Colours
 
-The palette comes from the bus app reference design: blue hero, white sheet, bright blue buttons and a green destination marker.
+The palette comes from the bus app reference design: blue hero, white sheet, blue buttons and a green destination marker.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `primary` | `#126FC8` | Header, hero area, origin marker, selected text |
-| `onPrimary` | `#FFFFFF` | Text on `primary` and `action` |
+| `heroStart`, `heroEnd` | `#1B4F91`, `#2470C6` | The hero's gradient, top to bottom. The header is `heroStart` |
+| `primary` | `#1D66B8` | Buttons, links, origin marker, selected states, splash screen |
+| `onPrimary` | `#FFFFFF` | Text on `primary` and the hero |
 | `onPrimaryBorder` | White at 50% | Outlines on the hero |
-| `action` | `#1F54FB` | Buttons |
 | `tint` | `#D7EAFF` | Information panels, pressed cards |
 | `surface` | `#FFFFFF` | Sheet, cards, inputs |
 | `border` | `#CDD5DF` | Card and input outlines |
@@ -23,7 +23,7 @@ The palette comes from the bus app reference design: blue hero, white sheet, bri
 | `departed`, `departedSoft` | `#92400E`, `#FEF3C7` | Departed trips: amber text and outline on light amber |
 | `cancelledSoft` | `#F3F4F6` | Behind cancelled bookings |
 
-The reference fades its blues to lighter shades. White text on those is hard to read, so the app uses the deeper blues, which give at least 5:1 contrast with white.
+The reference fades its blues to lighter shades. White text on those is hard to read, so the app uses the deeper blues, which give at least 4.9:1 contrast with white.
 
 ## Layout and type
 
@@ -31,7 +31,7 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 - `radii`: 12 for buttons, and inputs, 16 for cards, 28 for the sheet
 - `touchTarget`: 48, the minimum width and height of anything that can be tapped
 - `dialogLayout`: the margin, padding and maximum width of dialogs
-- `typography`: `display`, `title`, `body`, `bodyStrong`, `label` and `caption`, in the phone's own font
+- `typography`: `hero`, `display`, `title`, `body`, `bodyStrong`, `label` and `caption`, in the phone's own font
 
 ## Components
 

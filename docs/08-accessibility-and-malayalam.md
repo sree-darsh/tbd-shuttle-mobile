@@ -32,7 +32,7 @@ To add text, add it to `en` in `messages.ts`. The typecheck fails until `ml` has
 - The whole page scrolls, not only the trips, because with large text the blue area can fill the screen. Dialogs scroll too.
 - Rows that do not fit side by side wrap.
 - The tab bar labels stop growing at 2 times, which is Android's largest setting. iOS goes further, and the bar would then cover much of the page.
-- The header title stops growing at 1.2 times on Android, where the header has a fixed height. iOS never scales it.
+- The header has a fixed height, so its title does not grow with the text size.
 
 ## TalkBack walkthrough
 

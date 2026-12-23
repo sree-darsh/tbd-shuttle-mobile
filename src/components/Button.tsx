@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
     borderRadius: radii.control,
-    backgroundColor: colors.action,
+    backgroundColor: colors.primary,
   },
   label: {
     maxWidth: '100%',

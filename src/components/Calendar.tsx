@@ -115,7 +115,7 @@ function MonthButton({ label, symbol, disabled, onPress }: MonthButtonProps) {
       onPress={onPress}
       style={[styles.monthButton, disabled && styles.unavailable]}
     >
-      <AppText variant="display" color="action">
+      <AppText variant="display" color="primary">
         {symbol}
       </AppText>
     </Pressable>

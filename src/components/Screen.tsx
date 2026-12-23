@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -5,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, spacing } from '@/theme';
 
 type Props = {
-  /** Shown on the blue area above the sheet. */
+  /** Shown on the blue area above the sheet, which is a thin strip without it. */
   hero?: ReactNode;
   /** Stays at the bottom, below the part that scrolls. */
   footer?: ReactNode;
@@ -27,7 +28,9 @@ export function Screen({ hero, footer, children }: Props) {
           bounces={false}
           contentContainerStyle={styles.page}
         >
-          {hero ? <View style={styles.hero}>{hero}</View> : null}
+          <LinearGradient colors={[colors.heroStart, colors.heroEnd]} style={styles.hero}>
+            {hero}
+          </LinearGradient>
           <View style={[styles.sheet, { paddingBottom: footer ? 0 : insets.bottom }]}>
             {children}
           </View>
@@ -41,7 +44,8 @@ export function Screen({ hero, footer, children }: Props) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.primary,
+    // Shows behind the sheet's round corners, where the gradient ends.
+    backgroundColor: colors.heroEnd,
   },
   body: {
     flex: 1,

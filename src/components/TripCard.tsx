@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.departedSoft,
   },
   cardPressed: {
-    borderColor: colors.action,
+    borderColor: colors.primary,
     backgroundColor: colors.tint,
   },
   details: {
@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
   statusAvailable: {
     paddingHorizontal: spacing.xl,
     borderRadius: radii.control,
-    backgroundColor: colors.action,
+    backgroundColor: colors.primary,
   },
 });

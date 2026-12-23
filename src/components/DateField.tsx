@@ -45,7 +45,7 @@ export function DateField({ value, availableDays, onChange }: Props) {
           </AppText>
           <AppText variant="bodyStrong">{formatDay(value, language)}</AppText>
         </View>
-        <AppText variant="label" color="action">
+        <AppText variant="label" color="primary">
           {t.change}
         </AppText>
       </Pressable>

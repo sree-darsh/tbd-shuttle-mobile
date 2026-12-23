@@ -2,10 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useLanguage } from '@/lib/LanguageProvider';
 import type { Language } from '@/lib/messages';
-import { colors, spacing, touchTarget } from '@/theme';
+import { colors, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
-import { Icon } from './Icon';
 
 // Each in its own script, so people can find theirs whatever the app is showing.
 const languages: { code: Language; name: string }[] = [
@@ -25,11 +24,6 @@ export function LanguageSwitch() {
     >
       {({ pressed }) => (
         <View style={[styles.pill, pressed && styles.pressed]}>
-          <Icon
-            name={{ ios: 'globe', android: 'translate', web: 'translate' }}
-            color="primary"
-            size={18}
-          />
           {languages.map(({ code, name }) => (
             <View key={code} style={[styles.option, code === language && styles.selected]}>
               <AppText variant="label" color={code === language ? 'onPrimary' : 'primary'}>
@@ -52,8 +46,8 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 2,
     padding: 3,
-    paddingLeft: spacing.sm,
     borderRadius: 18,
     backgroundColor: colors.surface,
   },
@@ -65,7 +59,6 @@ const styles = StyleSheet.create({
     minHeight: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 2,
     paddingHorizontal: 6,
     borderRadius: 14,
   },

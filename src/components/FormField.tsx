@@ -18,7 +18,7 @@ export function FormField({ label, error, ...inputProps }: Props) {
       <TextInput
         // Says the error too, so it is heard whenever the field is reached.
         accessibilityLabel={error ? `${label}, ${error}` : label}
-        selectionColor={colors.action}
+        selectionColor={colors.primary}
         style={[styles.input, error ? styles.inputInvalid : null]}
         {...inputProps}
       />
