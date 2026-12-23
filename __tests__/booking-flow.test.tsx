@@ -134,7 +134,7 @@ it('shows a new booking under My bookings', async () => {
   await search();
   expect(screen.getByText('Enter a valid 10-digit mobile number.')).toBeOnTheScreen();
 
-  await fireEvent.changeText(screen.getByLabelText('Phone number used to book'), '9000000000');
+  await fireEvent.changeText(screen.getByLabelText(/^Phone number used to book/), '9000000000');
   await search();
   expect(await screen.findByText('No bookings found for this number.')).toBeOnTheScreen();
 

@@ -1,7 +1,8 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { AlertText } from '@/components/AlertText';
 import { AppText } from '@/components/AppText';
 import { DateField } from '@/components/DateField';
 import { Menu } from '@/components/Menu';
@@ -119,10 +120,10 @@ function TripPicker({ routes }: { routes: Route[] }) {
 }
 
 /** Says when a link could not be followed exactly, so nobody books the wrong trip. */
-function Notice({ children }: { children: ReactNode }) {
+function Notice({ children }: { children: string }) {
   return (
     <View style={styles.notice}>
-      <AppText accessibilityRole="alert">{children}</AppText>
+      <AlertText>{children}</AlertText>
     </View>
   );
 }

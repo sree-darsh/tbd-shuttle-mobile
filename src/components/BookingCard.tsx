@@ -8,6 +8,7 @@ import { useLanguage } from '@/lib/LanguageProvider';
 import { hasDeparted } from '@/lib/tripStatus';
 import { colors, radii, spacing } from '@/theme';
 
+import { AlertText } from './AlertText';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
@@ -62,9 +63,7 @@ export function BookingCard({ booking }: { booking: BookingDetails }) {
         {t.bookingId(booking.id)}
       </AppText>
       {error && status === 'confirmed' ? (
-        <AppText accessibilityRole="alert" color="error">
-          {error}
-        </AppText>
+        <AlertText color="error">{error}</AlertText>
       ) : null}
       {status === 'departed' ? (
         <AppText variant="caption">{t.rejections.bookingDeparted}</AppText>
@@ -120,6 +119,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
@@ -128,6 +128,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   departure: {
+    flexShrink: 1,
     alignItems: 'flex-end',
   },
 });

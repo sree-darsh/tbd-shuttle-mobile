@@ -1,16 +1,19 @@
 import { randomUUID } from 'expo-crypto';
-import { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { StyleSheet, View, type TextInput } from 'react-native';
 
 import { NetworkError, useApi, type Booking, type BookingRequest, type Trip } from '@/lib/api';
 import { toBookingRequest, validateBookingForm, type BookingFormValues } from '@/lib/bookingForm';
 import { getErrorMessage } from '@/lib/errorMessage';
 import { useLanguage } from '@/lib/LanguageProvider';
+import { moveScreenReaderTo } from '@/lib/screenReader';
 import { spacing } from '@/theme';
 
-import { AppText } from './AppText';
+import { AlertText } from './AlertText';
 import { Button } from './Button';
 import { FormField } from './FormField';
+
+type Input = ComponentRef<typeof TextInput>;
 
 type Props = {
   trip: Trip;
@@ -30,6 +33,9 @@ export function BookingForm({ trip, onBooked }: Props) {
   const [requestId] = useState(randomUUID);
   // State updates too late to stop a second tap that lands before the next render.
   const isInFlight = useRef(false);
+  const nameInput = useRef<Input>(null);
+  const phoneInput = useRef<Input>(null);
+  const seatsInput = useRef<Input>(null);
 
   const errors = validateBookingForm(values, trip.remainingSeats, t);
 
@@ -45,7 +51,15 @@ export function BookingForm({ trip, onBooked }: Props) {
 
   async function handleSubmit() {
     setTouched({ name: true, phone: true, seats: true });
-    if (isInFlight.current || Object.keys(errors).length > 0) {
+    if (isInFlight.current) {
+      return;
+    }
+    const invalidInput =
+      (errors.name && nameInput) || (errors.phone && phoneInput) || (errors.seats && seatsInput);
+    if (invalidInput) {
+      invalidInput.current?.focus();
+      // The keyboard may already be on this field while the screen reader is on the button.
+      moveScreenReaderTo(() => invalidInput.current);
       return;
     }
     isInFlight.current = true;
@@ -64,24 +78,31 @@ export function BookingForm({ trip, onBooked }: Props) {
   return (
     <View style={styles.form}>
       <FormField 
+        ref={nameInput}
         label={t.name}
         autoComplete="name"
         autoCapitalize="words"
         {...fieldProps('name')}
       />
       <FormField
+        ref={phoneInput}
         label={t.phone}
         autoComplete="tel"
         keyboardType="phone-pad"
         {...fieldProps('phone')}
       />
-      <FormField label={t.seatCount} keyboardType="number-pad" {...fieldProps('seats')} />
+      <FormField
+        ref={seatsInput}
+        label={t.seatCount}
+        keyboardType="number-pad"
+        {...fieldProps('seats')}
+      />
       {submitError ? (
-        <AppText accessibilityRole="alert" color="error">
+        <AlertText color="error">
           {submitError instanceof NetworkError
             ? t.bookingUnconfirmed
             : getErrorMessage(submitError, t)}
-        </AppText>
+        </AlertText>
       ) : null}
       <Button
         label={isSubmitting ? t.booking : t.bookSeats}

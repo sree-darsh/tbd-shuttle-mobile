@@ -4,6 +4,7 @@ import { getErrorMessage } from '@/lib/errorMessage';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { colors, spacing } from '@/theme';
 
+import { AlertText } from './AlertText';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
@@ -37,9 +38,9 @@ export function ErrorView({ error, onRetry }: ErrorViewProps) {
   const { t } = useLanguage();
   return (
     <View style={styles.container}>
-      <AppText accessibilityRole="alert" color="textMuted" style={styles.message}>
+      <AlertText color="textMuted" style={styles.message}>
         {getErrorMessage(error, t)}
-      </AppText>
+      </AlertText>
       <Button label={t.tryAgain} onPress={onRetry} />
     </View>
   );
@@ -54,6 +55,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
   },
   message: {
+    maxWidth: '100%',
     textAlign: 'center',
   },
 });

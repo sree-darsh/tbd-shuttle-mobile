@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { BookingForm } from '@/components/BookingForm';
@@ -12,6 +12,7 @@ import { useLoad } from '@/hooks/useLoad';
 import { useApi, type Booking, type BookingRequest, type Trip } from '@/lib/api';
 import { formatDay, formatTime } from '@/lib/dates';
 import { useLanguage } from '@/lib/LanguageProvider';
+import { moveScreenReaderTo } from '@/lib/screenReader';
 import { returnToTrips } from '@/lib/selection';
 import { getTripStatus } from '@/lib/tripStatus';
 import { colors, radii, spacing } from '@/theme';
@@ -77,18 +78,16 @@ function TripBooking({ trip, origin, destination }: TripBookingProps) {
         </View>
       }
     >
-      <KeyboardAvoidingView behavior="padding" style={styles.container}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          {result ? (
-            <Confirmation {...result} />
-          ) : (
-            <BookingArea
-              trip={trip}
-              onBooked={(booking, request) => setResult({ booking, request })}
-            />
-          )}
-        </ScrollView>
-      </KeyboardAvoidingView>
+      <View style={styles.content}>
+        {result ? (
+          <Confirmation {...result} />
+        ) : (
+          <BookingArea
+            trip={trip}
+            onBooked={(booking, request) => setResult({ booking, request })}
+          />
+        )}
+      </View>
     </Screen>
   );
 }
@@ -117,26 +116,37 @@ function BookingArea({ trip, onBooked }: BookingAreaProps) {
   );
 }
 
+/** Takes the screen reader's focus when it appears, so the result is read out at once. */
 function Confirmation({ booking, request }: BookingResult) {
   const { t } = useLanguage();
   const isEarlierTry =
     booking.name !== request.name ||
     booking.phone !== request.phone ||
     booking.seats !== request.seats;
+  const details = [
+    t.bookedFor(booking.seats, booking.name),
+    t.bookedPhone(booking.phone),
+    t.bookingId(booking.id),
+  ];
+  const panel = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => moveScreenReaderTo(() => panel.current), []);
+
   return (
     <>
-      <View accessibilityLiveRegion="polite" style={styles.panel}>
-        <AppText accessibilityRole="header" variant="title">
-          {t.bookingConfirmed}
-        </AppText>
-        <AppText>
-          {t.bookedFor(booking.seats, booking.name)}
-        </AppText>
-        <AppText>{t.bookedPhone(booking.phone)}</AppText>
-        <AppText>{t.bookingId(booking.id)}</AppText>
-        {isEarlierTry ? (
-          <AppText variant="bodyStrong">{t.earlierTry}</AppText>
-        ) : null}
+      <View
+        ref={panel}
+        // One stop for screen readers, so the whole result is read in one go.
+        accessible
+        accessibilityLabel={[t.bookingConfirmed, ...details, isEarlierTry && t.earlierTry]
+          .filter(Boolean)
+          .join('. ')}
+        style={styles.panel}
+      >
+        <AppText variant="title">{t.bookingConfirmed}</AppText>
+        {details.map((detail) => (
+          <AppText key={detail}>{detail}</AppText>
+        ))}
+        {isEarlierTry ? <AppText variant="bodyStrong">{t.earlierTry}</AppText> : null}
       </View>
       <Button label={t.backToTrips} onPress={returnToTrips} />
     </>
@@ -144,9 +154,6 @@ function Confirmation({ booking, request }: BookingResult) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   content: {
     gap: spacing.xl,
     padding: spacing.lg,
@@ -156,12 +163,15 @@ const styles = StyleSheet.create({
   },
   summary: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   departure: {
+    flexShrink: 1,
     alignItems: 'flex-end',
     gap: spacing.xs,
   },
