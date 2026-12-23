@@ -3,6 +3,7 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import BookRoute from '@/app/book';
 import TripsRoute from '@/app/index';
 import { ApiContext, MockShuttleApi, NetworkError, type Trip } from '@/lib/api';
+import { formatDay } from '@/lib/dates';
 
 const NOW = new Date(2026, 0, 15, 12);
 
@@ -73,6 +74,25 @@ it('does not send a booking for more seats than remain', async () => {
 
   expect(await screen.findByText('Only 10 seats left on this trip.')).toBeOnTheScreen();
   expect(createBooking).not.toHaveBeenCalled();
+});
+
+it('shows the trips for the day picked in the calendar', async () => {
+  const nextDay = {
+    ...makeTrip('next-day', 15, 21),
+    departureTime: new Date(2026, 0, 16, 15).toISOString(),
+  };
+  await renderApp([makeTrip('today', 15, 10), nextDay]);
+  expect(await screen.findByText('10 of 40 seats left')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: /^Date,/ }));
+  const day = (date: number) =>
+    screen.getByRole('button', { name: formatDay(new Date(2026, 0, date)) });
+  expect(day(14)).toBeDisabled();
+  expect(day(22)).toBeDisabled();
+  await fireEvent.press(day(16));
+
+  expect(await screen.findByText('21 of 40 seats left')).toBeOnTheScreen();
+  expect(screen.queryByText('10 of 40 seats left')).not.toBeOnTheScreen();
 });
 
 it('disables full and departed trips', async () => {

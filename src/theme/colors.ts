@@ -9,6 +9,8 @@ export const colors = {
   tint: '#D7EAFF',
   surface: '#FFFFFF',
   border: '#CDD5DF',
+  /** Dims the page behind a dialog. */
+  backdrop: 'rgba(11, 18, 32, 0.6)',
   text: '#0B1220',
   textMuted: '#4B5563',
   destination: '#2EB843',
