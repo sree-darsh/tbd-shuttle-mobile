@@ -7,7 +7,7 @@ import BookingsRoute from '@/app/bookings';
 import IndexRoute from '@/app/index';
 import TripsRoute from '@/app/trips';
 import { ApiContext, MockShuttleApi, type Trip } from '@/lib/api';
-import { formatDay } from '@/lib/dates';
+import { formatDay, istDate } from '@/lib/dates';
 
 const PATH = 'trips?route=PMB-LK&date=2026-12-27';
 const LINK = `tobshuttle://${PATH}`;
@@ -24,7 +24,7 @@ function makeTrip(routeId: string, day: number, remainingSeats: number): Trip {
   return {
     id: `${routeId}_${day}`,
     routeId,
-    departureTime: new Date(2026, 11, day, 15).toISOString(),
+    departureTime: istDate(2026, 11, day, 15).toISOString(),
     seatCapacity: 40,
     remainingSeats,
   };
@@ -69,12 +69,12 @@ const routeCard = (name: string) => screen.getByRole('button', { name });
 async function expectSelection(route: string, day: number, seatCount: number) {
   expect(await screen.findByText(seats(seatCount))).toBeOnTheScreen();
   expect(routeCard(route)).toBeSelected();
-  const date = formatDay(new Date(2026, 11, day));
+  const date = formatDay(istDate(2026, 11, day));
   expect(screen.getByRole('button', { name: `Date, ${date}` })).toBeOnTheScreen();
 }
 
 beforeEach(async () => {
-  jest.useFakeTimers({ now: new Date(2026, 11, 23, 12) });
+  jest.useFakeTimers({ now: istDate(2026, 11, 23, 12) });
   await AsyncStorage.clear();
 });
 
@@ -113,7 +113,7 @@ it('goes back through earlier selections', async () => {
   await fireEvent.press(routeCard('Pamba to Nilakkal'));
   await expectSelection('Pamba to Nilakkal', 23, 22);
   await fireEvent.press(screen.getByRole('button', { name: /^Date,/ }));
-  await fireEvent.press(routeCard(formatDay(new Date(2026, 11, 27))));
+  await fireEvent.press(routeCard(formatDay(istDate(2026, 11, 27))));
   await expectSelection('Pamba to Nilakkal', 27, 33);
 
   await testRouter.back();

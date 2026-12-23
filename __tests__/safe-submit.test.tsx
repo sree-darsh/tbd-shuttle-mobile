@@ -7,6 +7,7 @@ import BookingsRoute from '@/app/bookings';
 import IndexRoute from '@/app/index';
 import TripsRoute from '@/app/trips';
 import { ApiContext, MockShuttleApi, NetworkError } from '@/lib/api';
+import { istDate } from '@/lib/dates';
 
 const PHONE = '9876543210';
 
@@ -19,7 +20,7 @@ async function openApp() {
       {
         id: 'open',
         routeId: 'LK-PMB',
-        departureTime: new Date(2026, 0, 15, 15).toISOString(),
+        departureTime: istDate(2026, 0, 15, 15).toISOString(),
         seatCapacity: 40,
         remainingSeats: 10,
       },
@@ -76,7 +77,7 @@ function loseNextReply(api: MockShuttleApi) {
 }
 
 beforeEach(async () => {
-  jest.useFakeTimers({ now: new Date(2026, 0, 15, 12) });
+  jest.useFakeTimers({ now: istDate(2026, 0, 15, 12) });
   await AsyncStorage.clear();
 });
 
