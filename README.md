@@ -32,3 +32,4 @@ Then scan the QR code with your phone, or press `w` to open the app in a browser
 2. [Trip list and booking form](docs/02-trip-list-and-booking.md)
 3. [Design system](docs/03-design-system.md)
 4. [My bookings](docs/04-my-bookings.md)
+5. [Deep links and state restoration](docs/05-deep-links-and-state-restoration.md)

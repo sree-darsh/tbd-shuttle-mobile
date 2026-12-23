@@ -6,7 +6,7 @@ A pilgrim picks a route and a date, sees that day's trips, and books seats on on
 
 | Path | File | What it does |
 | --- | --- | --- |
-| `/` | `src/app/index.tsx` | Route and date pickers, and the trips for that choice |
+| `/trips` | `src/app/trips.tsx` | Route and date pickers, and the trips for that choice |
 | `/book` | `src/app/book.tsx` | Booking form, then the confirmation |
 
 Navigation uses Expo Router, which replaces `App.tsx` and `index.ts` from step 1. Files in `src/app/` only define routes; the screens are in `src/screens/`.
