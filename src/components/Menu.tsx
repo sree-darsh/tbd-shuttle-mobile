@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { returnToTrips } from '@/lib/selection';
 import { colors, radii, spacing, touchTarget } from '@/theme';
 
 import { AppText } from './AppText';
@@ -16,7 +17,7 @@ export function Menu({ current }: Props) {
       <MenuItem
         label="Book a trip"
         selected={current === 'trips'}
-        onPress={() => router.dismissTo('/')}
+        onPress={returnToTrips}
       />
       <MenuItem
         label="My bookings"
