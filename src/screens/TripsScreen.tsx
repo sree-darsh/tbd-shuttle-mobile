@@ -130,7 +130,7 @@ function Notice({ children }: { children: string }) {
   );
 }
 
-const WELCOME_WIDTH = 230;
+const WELCOME_WIDTH = 240;
 
 function Welcome() {
   const { t } = useLanguage();

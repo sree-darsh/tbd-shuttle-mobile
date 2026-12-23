@@ -1,7 +1,7 @@
 import type { TextStyle } from 'react-native';
 
 export const typography = {
-  hero: { fontSize: 24, fontWeight: '700' },
+  hero: { fontSize: 28, fontWeight: '700' },
   display: { fontSize: 22, fontWeight: '700' },
   title: { fontSize: 20, fontWeight: '700' },
   body: { fontSize: 16 },

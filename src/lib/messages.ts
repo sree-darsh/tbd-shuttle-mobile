@@ -117,7 +117,7 @@ const ml: Messages = {
   bookATrip: 'ബുക്ക് ചെയ്യുക',
   myBookings: 'എന്റെ ബുക്കിംഗ്',
 
-  welcome: 'സ്വാഗതം, തീർത്ഥാടകരേ',
+  welcome: 'സ്വാഗതം, ഭക്തരേ',
   welcomeHint: 'ഷട്ടിൽ സീറ്റ് ബുക്ക് ചെയ്യാൻ റൂട്ടും ദിവസവും തിരഞ്ഞെടുക്കുക.',
   place: (name) => mlPlaces[name] ?? name,
   routeName: (origin, destination) => `${origin} മുതൽ ${destination} വരെ`,
