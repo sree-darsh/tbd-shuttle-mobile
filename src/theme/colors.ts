@@ -3,8 +3,6 @@ export const colors = {
   primary: '#126FC8',
   onPrimary: '#FFFFFF',
   onPrimaryBorder: 'rgba(255, 255, 255, 0.5)',
-  /** Behind the menu tabs. Darker than the hero, so white text on it stays readable. */
-  heroTrack: 'rgba(11, 18, 32, 0.25)',
   /** Buttons only, so the thing to tap always stands out. */
   action: '#1F54FB',
   /** Light blue panels on a white surface. */

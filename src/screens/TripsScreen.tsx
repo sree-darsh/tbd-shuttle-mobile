@@ -5,10 +5,11 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { AlertText } from '@/components/AlertText';
 import { AppText } from '@/components/AppText';
 import { DateField } from '@/components/DateField';
-import { Menu } from '@/components/Menu';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { RouteCard } from '@/components/RouteCard';
 import { Screen } from '@/components/Screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
+import { TabBar } from '@/components/TabBar';
 import { TripList } from '@/components/TripList';
 import { SEEDED_DAYS, type Route } from '@/lib/api';
 import { formatDay, getUpcomingDays, toDateKey } from '@/lib/dates';
@@ -25,7 +26,7 @@ export function TripsScreen() {
     return <TripPicker routes={state.data} />;
   }
   return (
-    <Screen hero={<Welcome />}>
+    <Screen hero={<Welcome />} footer={<TabBar current="trips" />}>
       {state.status === 'loading' ? <LoadingView message={t.loadingRoutes} /> : null}
       {state.status === 'error' ? <ErrorView error={state.error} onRetry={reload} /> : null}
       {state.status === 'success' ? (
@@ -61,6 +62,7 @@ function TripPicker({ routes }: { routes: Route[] }) {
 
   return (
     <Screen
+      footer={<TabBar current="trips" />}
       hero={
         <>
           <Welcome />
@@ -132,7 +134,7 @@ function Welcome() {
   const { t } = useLanguage();
   return (
     <>
-      <Menu current="trips" />
+      <LanguageSwitch />
       <View style={styles.welcome}>
         <AppText accessibilityRole="header" variant="display" color="onPrimary">
           {t.welcome}

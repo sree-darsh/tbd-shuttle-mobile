@@ -1,6 +1,6 @@
 # Step 4: My bookings
 
-A menu below the "Pilgrim Shuttle" title switches between booking a trip and seeing existing bookings.
+A tab bar at the bottom of the screen switches between booking a trip and seeing existing bookings.
 
 - `/bookings` (`src/app/bookings.tsx`) asks for the phone number used to book, then lists the bookings made with it.
 - The phone number follows the same rules as the booking form, so `+91 98765 43210` finds a booking made with `9876543210`.

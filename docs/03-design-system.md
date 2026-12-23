@@ -11,7 +11,6 @@ The palette comes from the bus app reference design: blue hero, white sheet, bri
 | `primary` | `#126FC8` | Header, hero area, origin marker, selected text |
 | `onPrimary` | `#FFFFFF` | Text on `primary` and `action` |
 | `onPrimaryBorder` | White at 50% | Outlines on the hero |
-| `heroTrack` | Dark at 25% | Behind the menu tabs on the hero |
 | `action` | `#1F54FB` | Buttons |
 | `tint` | `#D7EAFF` | Information panels, pressed cards |
 | `surface` | `#FFFFFF` | Sheet, cards, inputs |
@@ -38,13 +37,13 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 
 | Component | Use |
 | --- | --- |
-| `Screen` | Page layout: optional blue hero with a white sheet below, scrolling together |
+| `Screen` | Page layout: optional blue hero with a white sheet below, scrolling together over an optional fixed `footer` |
 | `AppText` | All text, with a `variant` and a `color` from the theme |
 | `AlertText` | A message that screen readers read as soon as it appears |
 | `Button` | Main action, with disabled and busy states, and a `danger` variant for cancelling |
 | `Dialog` | Panel over a dimmed page |
-| `Menu` | Switches between the main screens and languages, at the top of the hero |
-| `LanguageSwitch` | English or Malayalam, part of `Menu` |
+| `TabBar` | Switches between the main screens, at the bottom, with icons from `expo-symbols` |
+| `LanguageSwitch` | English or Malayalam, at the top of the hero |
 | `BookingCard` | One booking with its route, departure, seats and status, and a way to cancel it |
 | `DateField` | The chosen day, with a calendar to change it |
 | `Calendar` | Month grid where only the available days can be picked |

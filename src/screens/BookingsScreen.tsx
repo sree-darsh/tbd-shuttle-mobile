@@ -4,9 +4,10 @@ import { Keyboard, StyleSheet, View } from 'react-native';
 import { BookingCard } from '@/components/BookingCard';
 import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
-import { Menu } from '@/components/Menu';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Screen } from '@/components/Screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
+import { TabBar } from '@/components/TabBar';
 import { useLoad } from '@/hooks/useLoad';
 import { useApi } from '@/lib/api';
 import { normalizePhone } from '@/lib/bookingForm';
@@ -31,7 +32,7 @@ export function BookingsScreen() {
   }
 
   return (
-    <Screen hero={<Menu current="bookings" />}>
+    <Screen hero={<LanguageSwitch />} footer={<TabBar current="bookings" />}>
       <View style={styles.content}>
         <FormField
           label={t.phoneUsedToBook}

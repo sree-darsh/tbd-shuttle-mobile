@@ -58,7 +58,7 @@ function Screens() {
       />
       <Stack.Screen
         name="bookings"
-        // Switches in place like a tab, because the menu is on both screens.
+        // Switches in place like a tab, because the tab bar is on both screens.
         options={{ title: t.appTitle, animation: 'none', ...noBackArrow }}
       />
       <Stack.Screen

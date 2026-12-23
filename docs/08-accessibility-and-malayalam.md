@@ -6,7 +6,7 @@ The brief asks for Flutter localisation. This is an Expo app, so it uses `expo-l
 
 ## Languages
 
-- The switch is above the menu on both main screens. Each language is written in its own script.
+- The switch is at the top of both main screens. Each language is written in its own script.
 - The app starts in the phone's language if that is Malayalam, and otherwise in English. Once a pilgrim chooses, the choice is saved on the phone and used from then on.
 - Labels, buttons, errors, dates and times all change at once, without losing what is on screen.
 - Place names come from the server in English. `messages.ts` has the Malayalam names of the current stops. A new stop shows in English until its name is added there.
@@ -31,6 +31,7 @@ To add text, add it to `en` in `messages.ts`. The typecheck fails until `ml` has
 - When the days cannot have that much room, because the screen is narrower or the text larger, `DateField` shows them as a list of rows instead.
 - The whole page scrolls, not only the trips, because with large text the blue area can fill the screen. Dialogs scroll too.
 - Rows that do not fit side by side wrap.
+- The tab bar labels stop growing at 2 times, which is Android's largest setting. iOS goes further, and the bar would then cover much of the page.
 - The header title stops growing at 1.2 times on Android, where the header has a fixed height. iOS never scales it.
 
 ## TalkBack walkthrough
