@@ -40,7 +40,6 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 | `Button` | Main action, with disabled and busy states |
 | `DateField` | The chosen day, with a calendar to change it |
 | `Calendar` | Month grid where only the available days can be picked |
-| `FactCard` | One pilgrim fact at a time, with a button for the next |
 | `RouteStops` | Origin and destination joined by a line |
 | `RouteCard` | A route that can be selected |
 | `TripCard` | Departure time, seats left and booking status |

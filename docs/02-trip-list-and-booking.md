@@ -36,8 +36,6 @@ Navigation uses Expo Router, which replaces `App.tsx` and `index.ts` from step 1
 
 The calendar only allows the 7 days that have trips. It is part of the app because Expo's date pickers do not run on web.
 
-The facts on the trip list are in `src/lib/pilgrimFacts.ts`.
-
 The trip list reloads whenever the pilgrim returns to it, so the seat counts include their booking.
 
 ## Tests
