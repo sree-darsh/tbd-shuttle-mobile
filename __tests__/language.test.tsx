@@ -62,7 +62,7 @@ it('switches labels, buttons, dates and times to Malayalam and back', async () =
 
   await fireEvent.press(option('മലയാളം'));
   expect(option('മലയാളം')).toBeChecked();
-  expect(screen.getByRole('tab', { name: 'എന്റെ ബുക്കിംഗുകൾ' })).toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'എന്റെ ബുക്കിംഗ്' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'നിലയ്ക്കൽ മുതൽ പമ്പ വരെ' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'തീയതി, ജനു 15, വ്യാഴം' })).toBeOnTheScreen();
   expect(screen.getByText('3:00 PM')).toBeOnTheScreen();
