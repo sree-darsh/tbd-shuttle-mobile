@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, radii, spacing, touchTarget } from '@/theme';
+
+import { AppText } from './AppText';
 
 type Props = {
   label: string;
@@ -19,26 +21,23 @@ export function Button({ label, onPress, disabled = false, busy = false }: Props
       onPress={onPress}
       style={({ pressed }) => [styles.button, (pressed || isDisabled) && styles.dimmed]}
     >
-      <Text style={styles.label}>{label}</Text>
+      <AppText variant="bodyStrong" color="onPrimary">
+        {label}
+      </AppText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radii.control,
+    backgroundColor: colors.action,
   },
   dimmed: {
     opacity: 0.6,
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.onPrimary,
   },
 });

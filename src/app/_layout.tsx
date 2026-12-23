@@ -1,24 +1,25 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import { colors } from '@/theme/colors';
+import { colors } from '@/theme';
 
 export default function RootLayout() {
   return (
     <>
       <Stack
         screenOptions={{
-          headerTintColor: colors.primary,
-          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.onPrimary,
+          headerStyle: { backgroundColor: colors.primary },
+          headerShadowVisible: false,
           // iOS 26+ defaults to a transparent header, which draws over the top of the screen.
           headerTransparent: false,
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: { backgroundColor: colors.primary },
         }}
       >
         <Stack.Screen name="index" options={{ title: 'Pilgrim Shuttle' }} />
         <Stack.Screen name="book" options={{ title: 'Book seats' }} />
       </Stack>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </>
   );
 }

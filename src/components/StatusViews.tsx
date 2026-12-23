@@ -1,14 +1,17 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, spacing } from '@/theme';
 
+import { AppText } from './AppText';
 import { Button } from './Button';
 
 export function LoadingView({ message }: { message: string }) {
   return (
     <View accessibilityLiveRegion="polite" style={styles.container}>
       <ActivityIndicator size="large" color={colors.primary} />
-      <Text style={styles.message}>{message}</Text>
+      <AppText color="textMuted" style={styles.message}>
+        {message}
+      </AppText>
     </View>
   );
 }
@@ -16,7 +19,9 @@ export function LoadingView({ message }: { message: string }) {
 export function EmptyView({ message }: { message: string }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.message}>{message}</Text>
+      <AppText color="textMuted" style={styles.message}>
+        {message}
+      </AppText>
     </View>
   );
 }
@@ -29,9 +34,9 @@ type ErrorViewProps = {
 export function ErrorView({ error, onRetry }: ErrorViewProps) {
   return (
     <View style={styles.container}>
-      <Text accessibilityRole="alert" style={styles.message}>
+      <AppText accessibilityRole="alert" color="textMuted" style={styles.message}>
         {getErrorMessage(error)}
-      </Text>
+      </AppText>
       <Button label="Try again" onPress={onRetry} />
     </View>
   );
@@ -45,13 +50,11 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
-    paddingHorizontal: 24,
-    paddingVertical: 48,
+    gap: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xxl,
   },
   message: {
-    fontSize: 16,
     textAlign: 'center',
-    color: colors.textMuted,
   },
 });
