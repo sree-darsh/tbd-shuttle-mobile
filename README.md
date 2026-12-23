@@ -1,2 +1,30 @@
 # tbd-shuttle-mobile
 A React Native mobile application for pilgrim shuttle bus booking, trip discovery, seat selection, and booking management.
+
+There is no real backend.
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) (developed on version 24) and, to run on a phone, the Expo Go app.
+
+```bash
+npm install
+npm start
+```
+
+Then scan the QR code with your phone, or press `w` to open the app in a browser.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Starts the development server |
+| `npm run android` | Starts the server and opens the app on Android |
+| `npm run ios` | Starts the server and opens the app on the iOS simulator (macOS only) |
+| `npm run web` | Starts the server and opens the app in a browser |
+| `npm run typecheck` | Checks TypeScript types |
+| `npm run lint` | Runs ESLint |
+
+## Documentation
+
+1. [Initial setup](docs/01-initial-setup.md)
