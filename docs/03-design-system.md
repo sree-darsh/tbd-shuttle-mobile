@@ -38,6 +38,8 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 | `Screen` | Page layout: optional blue hero with a white sheet below |
 | `AppText` | All text, with a `variant` and a `color` from the theme |
 | `Button` | Main action, with disabled and busy states |
+| `Menu` | Switches between the main screens, at the top of the hero |
+| `BookingCard` | One booking with its route, departure and seats |
 | `DateField` | The chosen day, with a calendar to change it |
 | `Calendar` | Month grid where only the available days can be picked |
 | `RouteStops` | Origin and destination joined by a line |
