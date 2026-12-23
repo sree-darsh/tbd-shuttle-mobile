@@ -1,6 +1,8 @@
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, radii, spacing, touchTarget, typography } from '@/theme';
+
+import { AppText } from './AppText';
 
 type Props = Omit<TextInputProps, 'style'> & {
   label: string;
@@ -10,16 +12,17 @@ type Props = Omit<TextInputProps, 'style'> & {
 export function FormField({ label, error, ...inputProps }: Props) {
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <AppText variant="label">{label}</AppText>
       <TextInput
         accessibilityLabel={label}
+        selectionColor={colors.action}
         style={[styles.input, error ? styles.inputInvalid : null]}
         {...inputProps}
       />
       {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" variant="caption" color="error">
           {error}
-        </Text>
+        </AppText>
       ) : null}
     </View>
   );
@@ -27,27 +30,19 @@ export function FormField({ label, error, ...inputProps }: Props) {
 
 const styles = StyleSheet.create({
   field: {
-    gap: 6,
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.text,
+    gap: spacing.sm,
   },
   input: {
-    minHeight: 48,
-    paddingHorizontal: 12,
+    ...typography.body,
+    minHeight: touchTarget,
+    paddingHorizontal: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    fontSize: 16,
+    borderRadius: radii.control,
     color: colors.text,
+    backgroundColor: colors.surface,
   },
   inputInvalid: {
     borderColor: colors.error,
-  },
-  error: {
-    fontSize: 14,
-    color: colors.error,
   },
 });

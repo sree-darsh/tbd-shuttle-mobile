@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useApi, type Booking, type Trip } from '@/lib/api';
 import { toBookingRequest, validateBookingForm, type BookingFormValues } from '@/lib/bookingForm';
-import { colors } from '@/theme/colors';
+import { spacing } from '@/theme';
 
+import { AppText } from './AppText';
 import { Button } from './Button';
 import { FormField } from './FormField';
 import { getErrorMessage } from './StatusViews';
@@ -63,9 +64,9 @@ export function BookingForm({ trip, onBooked }: Props) {
       />
       <FormField label="Number of seats" keyboardType="number-pad" {...fieldProps('seats')} />
       {submitError ? (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" color="error">
           {submitError}
-        </Text>
+        </AppText>
       ) : null}
       <Button
         label={isSubmitting ? 'Booking…' : 'Book seats'}
@@ -78,10 +79,6 @@ export function BookingForm({ trip, onBooked }: Props) {
 
 const styles = StyleSheet.create({
   form: {
-    gap: 20,
-  },
-  error: {
-    fontSize: 15,
-    color: colors.error,
+    gap: spacing.xl,
   },
 });
