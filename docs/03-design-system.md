@@ -15,6 +15,7 @@ The palette comes from the bus app reference design: blue hero, white sheet, bri
 | `tint` | `#D7EAFF` | Information panels, pressed cards |
 | `surface` | `#FFFFFF` | Sheet, cards, inputs |
 | `border` | `#CDD5DF` | Card and input outlines |
+| `backdrop` | Dark at 60% | Dims the page behind a dialog |
 | `text`, `textMuted` | `#0B1220`, `#4B5563` | Main and secondary text |
 | `destination` | `#2EB843` | Destination marker only, too light for text |
 | `error` | `#B91C1C` | Form and booking errors |
@@ -26,8 +27,8 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 ## Layout and type
 
 - `spacing`: 4, 8, 12, 16, 24 and 48
-- `radii`: 12 for buttons, inputs and chips, 16 for cards, 28 for the sheet
-- `touchTarget`: 48, the minimum height of buttons, inputs and chips
+- `radii`: 12 for buttons, and inputs, 16 for cards, 28 for the sheet
+- `touchTarget`: 48, the minimum height of buttons and inputs
 - `typography`: `display`, `title`, `body`, `bodyStrong`, `label` and `caption`, in the phone's own font
 
 ## Components
@@ -37,7 +38,9 @@ The reference fades its blues to lighter shades. White text on those is hard to 
 | `Screen` | Page layout: optional blue hero with a white sheet below |
 | `AppText` | All text, with a `variant` and a `color` from the theme |
 | `Button` | Main action, with disabled and busy states |
-| `Chip` | One option in a row on the hero, such as a date |
+| `DateField` | The chosen day, with a calendar to change it |
+| `Calendar` | Month grid where only the available days can be picked |
+| `FactCard` | One pilgrim fact at a time, with a button for the next |
 | `RouteStops` | Origin and destination joined by a line |
 | `RouteCard` | A route that can be selected |
 | `TripCard` | Departure time, seats left and booking status |

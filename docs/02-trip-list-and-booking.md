@@ -34,6 +34,10 @@ Navigation uses Expo Router, which replaces `App.tsx` and `index.ts` from step 1
 - Seats must be a whole number from 1 up to the seats remaining.
 - Full and departed trips cannot be opened from the list. The booking screen and the API check again, because a trip can depart while the form is open.
 
+The calendar only allows the 7 days that have trips. It is part of the app because Expo's date pickers do not run on web.
+
+The facts on the trip list are in `src/lib/pilgrimFacts.ts`.
+
 The trip list reloads whenever the pilgrim returns to it, so the seat counts include their booking.
 
 ## Tests
