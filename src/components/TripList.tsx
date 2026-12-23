@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLoad } from '@/hooks/useLoad';
 import { useApi, type Trip } from '@/lib/api';
+import { spacing } from '@/theme';
 
 import { EmptyView, ErrorView, LoadingView } from './StatusViews';
 import { TripCard } from './TripCard';
@@ -45,14 +46,15 @@ export function TripList({ routeId, date, onSelectTrip }: Props) {
       keyExtractor={(trip) => trip.id}
       renderItem={({ item }) => <TripCard trip={item} onPress={() => onSelectTrip(item)} />}
       ListEmptyComponent={<EmptyView message="No trips on this day. Try another date." />}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.lg }]}
     />
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    gap: 12,
-    padding: 16,
+    gap: spacing.md,
+    padding: spacing.lg,
+    paddingTop: spacing.xl,
   },
 });

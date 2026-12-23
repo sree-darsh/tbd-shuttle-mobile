@@ -1,28 +1,31 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/AppText';
 import { BookingForm } from '@/components/BookingForm';
 import { Button } from '@/components/Button';
+import { RouteStops } from '@/components/RouteStops';
+import { Screen } from '@/components/Screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StatusViews';
 import { useLoad } from '@/hooks/useLoad';
 import { useApi, type Booking, type Trip } from '@/lib/api';
 import { formatDay, formatTime } from '@/lib/dates';
 import { formatSeats } from '@/lib/seats';
 import { getTripStatus } from '@/lib/tripStatus';
-import { colors } from '@/theme/colors';
+import { colors, radii, spacing } from '@/theme';
 
 type Params = {
   tripId: string;
   routeId: string;
-  routeName: string;
+  origin: string;
+  destination: string;
   date: string;
 };
 
 export function BookingScreen() {
-  const { tripId, routeId, routeName, date } = useLocalSearchParams<Params>();
+  const { tripId, routeId, origin, destination, date } = useLocalSearchParams<Params>();
   const api = useApi();
-  const [booking, setBooking] = useState<Booking | null>(null);
   // Loads the trip again so the form checks against the current seat count.
   const { state, reload } = useLoad(
     useCallback(async () => {
@@ -31,41 +34,54 @@ export function BookingScreen() {
     }, [api, routeId, date, tripId])
   );
 
-  if (state.status === 'loading') {
-    return <LoadingView message="Loading trip…" />;
-  }
-  if (state.status === 'error') {
-    return <ErrorView error={state.error} onRetry={reload} />;
-  }
-  const trip = state.data;
-  if (!trip) {
-    return <EmptyView message="This trip could not be found." />;
+  if (state.status === 'success' && state.data) {
+    return <TripBooking trip={state.data} origin={origin} destination={destination} />;
   }
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.container}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <TripSummary routeName={routeName} trip={trip} />
-        {booking ? (
-          <Confirmation booking={booking} />
-        ) : (
-          <BookingArea trip={trip} onBooked={setBooking} />
-        )}
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <Screen>
+      {state.status === 'loading' ? <LoadingView message="Loading trip…" /> : null}
+      {state.status === 'error' ? <ErrorView error={state.error} onRetry={reload} /> : null}
+      {state.status === 'success' ? <EmptyView message="This trip could not be found." /> : null}
+    </Screen>
   );
 }
 
-function TripSummary({ routeName, trip }: { routeName: string; trip: Trip }) {
+type TripBookingProps = {
+  trip: Trip;
+  origin: string;
+  destination: string;
+};
+
+function TripBooking({ trip, origin, destination }: TripBookingProps) {
+  const [booking, setBooking] = useState<Booking | null>(null);
   const departure = new Date(trip.departureTime);
+
   return (
-    <View style={styles.summary}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {routeName}
-      </Text>
-      <Text style={styles.body}>
-        {formatDay(departure)}, {formatTime(departure)}
-      </Text>
-    </View>
+    <Screen
+      hero={
+        <View style={styles.summary}>
+          <RouteStops origin={origin} destination={destination} inverted />
+          <View style={styles.departure}>
+            <AppText variant="display" color="onPrimary">
+              {formatTime(departure)}
+            </AppText>
+            <AppText variant="caption" color="onPrimary">
+              {formatDay(departure)}
+            </AppText>
+          </View>
+        </View>
+      }
+    >
+      <KeyboardAvoidingView behavior="padding" style={styles.container}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          {booking ? (
+            <Confirmation booking={booking} />
+          ) : (
+            <BookingArea trip={trip} onBooked={setBooking} />
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </Screen>
   );
 }
 
@@ -79,7 +95,9 @@ function BookingArea({ trip, onBooked }: { trip: Trip; onBooked: (booking: Booki
   }
   return (
     <>
-      <Text style={styles.body}>{formatSeats(trip.remainingSeats)} left</Text>
+      <View style={styles.panel}>
+        <AppText variant="bodyStrong">{formatSeats(trip.remainingSeats)} left</AppText>
+      </View>
       <BookingForm trip={trip} onBooked={onBooked} />
     </>
   );
@@ -87,16 +105,18 @@ function BookingArea({ trip, onBooked }: { trip: Trip; onBooked: (booking: Booki
 
 function Confirmation({ booking }: { booking: Booking }) {
   return (
-    <View accessibilityLiveRegion="polite" style={styles.confirmation}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Booking confirmed
-      </Text>
-      <Text style={styles.body}>
-        {formatSeats(booking.seats)} booked for {booking.name}
-      </Text>
-      <Text style={styles.body}>Booking ID: {booking.id}</Text>
+    <>
+      <View accessibilityLiveRegion="polite" style={styles.panel}>
+        <AppText accessibilityRole="header" variant="title">
+          Booking confirmed
+        </AppText>
+        <AppText>
+          {formatSeats(booking.seats)} booked for {booking.name}
+        </AppText>
+        <AppText>Booking ID: {booking.id}</AppText>
+      </View>
       <Button label="Back to trips" onPress={() => router.dismissTo('/')} />
-    </View>
+    </>
   );
 }
 
@@ -105,24 +125,27 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: 20,
-    padding: 16,
+    gap: spacing.xl,
+    padding: spacing.lg,
+    paddingTop: spacing.xl,
     // Leaves room to scroll the submit button clear of the keyboard.
-    paddingBottom: 96,
+    paddingBottom: spacing.xxl * 2,
   },
   summary: {
-    gap: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
   },
-  confirmation: {
-    gap: 12,
+  departure: {
+    alignItems: 'flex-end',
+    gap: spacing.xs,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  body: {
-    fontSize: 16,
-    color: colors.textMuted,
+  panel: {
+    gap: spacing.sm,
+    padding: spacing.lg,
+    borderRadius: radii.card,
+    backgroundColor: colors.tint,
   },
 });
