@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, radii, spacing, touchTarget } from '@/theme';
+
+import { AppText } from './AppText';
 
 type Props = {
   label: string;
@@ -8,39 +10,33 @@ type Props = {
   onPress: () => void;
 };
 
+/** One choice in a row of options. Made for the blue hero. */
 export function Chip({ label, selected, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, selected && styles.chipSelected]}
+      style={[styles.chip, selected && styles.selected]}
     >
-      <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
+      <AppText variant="label" color={selected ? 'primary' : 'onPrimary'}>
+        {label}
+      </AppText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 44,
+    minHeight: touchTarget,
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 22,
-    backgroundColor: colors.background,
+    borderColor: colors.onPrimaryBorder,
+    borderRadius: radii.control,
   },
-  chipSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
-  },
-  label: {
-    fontSize: 15,
-    color: colors.text,
-  },
-  labelSelected: {
-    fontWeight: '600',
-    color: colors.onPrimary,
+  selected: {
+    borderColor: colors.surface,
+    backgroundColor: colors.surface,
   },
 });

@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Trip } from '@/lib/api';
 import { formatTime } from '@/lib/dates';
 import { getTripStatus } from '@/lib/tripStatus';
-import { colors } from '@/theme/colors';
+import { colors, radii, spacing } from '@/theme';
+
+import { AppText } from './AppText';
 
 const statusLabels = { available: 'Book', full: 'Full', departed: 'Departed' } as const;
 
@@ -32,10 +34,18 @@ export function TripCard({ trip, onPress }: Props) {
       ]}
     >
       <View style={styles.details}>
-        <Text style={[styles.time, !isAvailable && styles.muted]}>{time}</Text>
-        <Text style={styles.muted}>{seats}</Text>
+        <AppText variant="display" color={isAvailable ? 'text' : 'textMuted'}>
+          {time}
+        </AppText>
+        <AppText variant="caption" color="textMuted">
+          {seats}
+        </AppText>
       </View>
-      <Text style={[styles.status, !isAvailable && styles.muted]}>{statusLabels[status]}</Text>
+      <View style={[styles.status, isAvailable && styles.statusAvailable]}>
+        <AppText variant="label" color={isAvailable ? 'onPrimary' : 'textMuted'}>
+          {statusLabels[status]}
+        </AppText>
+      </View>
     </Pressable>
   );
 }
@@ -44,33 +54,30 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
-    backgroundColor: colors.background,
+    borderRadius: radii.card,
+    backgroundColor: colors.surface,
   },
   cardUnavailable: {
+    borderColor: colors.surfaceMuted,
     backgroundColor: colors.surfaceMuted,
   },
   cardPressed: {
-    borderColor: colors.primary,
+    borderColor: colors.action,
+    backgroundColor: colors.tint,
   },
   details: {
     flex: 1,
-    gap: 4,
-  },
-  time: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  muted: {
-    color: colors.textMuted,
+    gap: spacing.xs,
   },
   status: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.primary,
+    paddingVertical: spacing.sm,
+  },
+  statusAvailable: {
+    paddingHorizontal: spacing.xl,
+    borderRadius: radii.control,
+    backgroundColor: colors.action,
   },
 });
